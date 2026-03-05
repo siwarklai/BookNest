@@ -1,0 +1,63 @@
+﻿{% extends 'base.html.twig' %}
+
+{% block title %}My Profile - {{ parent() }}{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="card-title mb-0">
+                        <i class="fas fa-user me-2"></i>My Profile
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 text-center mb-4">
+                            <div style="width:100px;height:100px;border-radius:50%;
+                                        background:var(--surface2);border:2px solid var(--border);
+                                        display:flex;align-items:center;justify-content:center;
+                                        margin:0 auto;">
+                                <i class="fas fa-user fa-3x" style="color:var(--muted);"></i>
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <dl class="row">
+                                <dt class="col-sm-4">Name:</dt>
+                                <dd class="col-sm-8">{{ user.fullName }}</dd>
+                                <dd class="col-sm-8">{{ user.email }}</dd>
+
+                                <dt class="col-sm-4">Role:</dt>
+                                <dd class="col-sm-8">
+                                    {% if user.isAdmin %}
+                                        <span class="badge bg-danger">Administrator</span>
+                                    {% elseif user.isSupplier %}
+                                        <span class="badge bg-success">Supplier</span>
+                                    {% elseif user.isCustomer %}
+                                        <span class="badge bg-primary">Customer</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">User</span>
+                                    {% endif %}
+                                </dd>
+                            </dl>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="d-flex gap-2">
+                        <a href="#" class="btn btn-outline-primary">
+                            <i class="fas fa-edit me-1"></i>Edit Profile
+                        </a>
+                        <a href="#" class="btn btn-outline-secondary">
+                            <i class="fas fa-key me-1"></i>Change Password
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

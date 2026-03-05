@@ -1,0 +1,38 @@
+﻿{% extends 'base.html.twig' %}
+
+{% block title %}Sign In â€” BookNest.{% endblock %}
+
+{% block body %}
+<div class="auth-wrap">
+    <div class="auth-card">
+        <div class="auth-brand">BookNest<span style="color:var(--primary);">.</span></div>
+        <h1 class="auth-title">Welcome back</h1>
+        <p class="auth-sub">Sign in to your reading account.</p>
+
+        {% if error %}
+            <div class="auth-error">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
+        {% endif %}
+
+        <form method="post" class="auth-form">
+            <div class="auth-field">
+                <input type="email" value="{{ last_username }}" name="_username"
+                       id="inputEmail" class="auth-input" placeholder="Email address"
+                       autocomplete="email" required>
+            </div>
+            <div class="auth-field">
+                <input type="password" name="_password" id="inputPassword"
+                       class="auth-input" placeholder="Password"
+                       autocomplete="current-password" required>
+            </div>
+            <label class="auth-remember">
+                <input type="checkbox" name="_remember_me"> Keep me signed in
+            </label>
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+            <button type="submit" class="auth-submit">Sign In</button>
+        </form>
+
+        <p class="auth-switch">No account? <a href="{{ path('app_register') }}">Create one â†’</a></p>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,68 @@
+﻿{% extends 'base.html.twig' %}
+
+{% block title %}Join BookNest.{% endblock %}
+
+{% block body %}
+<div class="auth-wrap">
+    <div class="auth-card" style="max-width:480px;">
+        <div class="auth-brand">BookNest<span style="color:var(--primary);">.</span></div>
+        <h1 class="auth-title">Create your account</h1>
+        <p class="auth-sub">Start tracking your reading journey.</p>
+
+        <div class="register-form">
+
+        {{ form_start(registrationForm, {'attr': {'class': 'auth-form'}}) }}
+
+        <div class="name-row">
+            <div class="auth-field">
+                {{ form_widget(registrationForm.firstName, {'attr': {'class': 'auth-input' ~ (registrationForm.firstName.vars.errors|length > 0 ? ' auth-input--error' : ''), 'placeholder': 'First name'}}) }}
+                {% if registrationForm.firstName.vars.errors|length > 0 %}
+                    <div class="auth-error" style="margin-top:4px;">{% for e in registrationForm.firstName.vars.errors %}{{ e.message }}{% endfor %}</div>
+                {% endif %}
+            </div>
+            <div class="auth-field">
+                {{ form_widget(registrationForm.lastName, {'attr': {'class': 'auth-input' ~ (registrationForm.lastName.vars.errors|length > 0 ? ' auth-input--error' : ''), 'placeholder': 'Last name'}}) }}
+                {% if registrationForm.lastName.vars.errors|length > 0 %}
+                    <div class="auth-error" style="margin-top:4px;">{% for e in registrationForm.lastName.vars.errors %}{{ e.message }}{% endfor %}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="auth-field">
+            {{ form_widget(registrationForm.email, {'attr': {'class': 'auth-input' ~ (registrationForm.email.vars.errors|length > 0 ? ' auth-input--error' : ''), 'placeholder': 'Email address'}}) }}
+            {% if registrationForm.email.vars.errors|length > 0 %}
+                <div class="auth-error" style="margin-top:4px;">{% for e in registrationForm.email.vars.errors %}{{ e.message }}{% endfor %}</div>
+            {% endif %}
+        </div>
+
+        <div class="auth-field">
+            {{ form_widget(registrationForm.plainPassword.first, {'attr': {'class': 'auth-input' ~ (registrationForm.plainPassword.vars.errors|length > 0 ? ' auth-input--error' : ''), 'placeholder': 'Password'}}) }}
+        </div>
+
+        <div class="auth-field">
+            {{ form_widget(registrationForm.plainPassword.second, {'attr': {'class': 'auth-input' ~ (registrationForm.plainPassword.vars.errors|length > 0 ? ' auth-input--error' : ''), 'placeholder': 'Confirm password'}}) }}
+            {% if registrationForm.plainPassword.vars.errors|length > 0 %}
+                <div class="auth-error" style="margin-top:4px;">{% for e in registrationForm.plainPassword.vars.errors %}{{ e.message }}{% endfor %}</div>
+            {% endif %}
+        </div>
+
+        {{ form_widget(registrationForm.submit, {'attr': {'class': 'auth-submit'}}) }}
+
+        {{ form_end(registrationForm) }}
+
+        </div>{# /register-form #}
+
+        <p class="auth-switch">Already have an account? <a href="{{ path('app_login') }}">Sign in →</a></p>
+    </div>
+</div>
+{% endblock %}
+
+{% block stylesheets %}
+{{ parent() }}
+<style>
+.auth-input--error { border-color: var(--danger) !important; }
+.auth-error { background:#fef2f2; color:#991b1b; border:1px solid #fecaca; border-radius:8px; padding:.45rem .75rem; font-size:.8rem; display:flex; align-items:center; gap:6px; }
+.auth-error::before { content:'\f071'; font-family:'Font Awesome 6 Free'; font-weight:900; flex-shrink:0; }
+</style>
+{% endblock %}
+

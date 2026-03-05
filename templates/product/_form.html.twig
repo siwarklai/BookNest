@@ -1,0 +1,141 @@
+{{ form_start(form, {'attr': {'class': 'book-form', 'novalidate': true, 'enctype': 'multipart/form-data', 'id': 'bookForm'}}) }}
+
+    {# ── Server-side error banner ── #}
+    {% set hasErrors = false %}
+    {% for child in form.children %}
+        {% if child.vars.errors|length > 0 %}{% set hasErrors = true %}{% endif %}
+    {% endfor %}
+    {% if hasErrors %}
+    <div class="alert-inline alert-inline--error" id="serverErrorBanner">
+        <i class="fas fa-exclamation-circle"></i>
+        <div>
+            <strong>Please fix the following:</strong>
+            <ul style="margin:.25rem 0 0;padding-left:1.2rem;">
+                {% for child in form.children %}
+                    {% for error in child.vars.errors %}
+                        <li>{{ child.vars.label }}: {{ error.message }}</li>
+                    {% endfor %}
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    {% endif %}
+
+    {# ── Client-side missing field alert (hidden by default) ── #}
+    <div class="alert-inline alert-inline--error" id="clientErrorBanner" style="display:none;">
+        <i class="fas fa-exclamation-circle"></i>
+        <div>
+            <strong>Please fill in the required fields:</strong>
+            <ul id="clientErrorList" style="margin:.25rem 0 0;padding-left:1.2rem;"></ul>
+        </div>
+    </div>
+
+    <div class="row">
+        {% for child in form.children %}
+            {% if child.vars.name != '_token' %}
+                {% set isWide = child.vars.name in ['description', 'image'] %}
+                {% set hasError = child.vars.errors|length > 0 %}
+                <div class="{{ isWide ? 'col-12' : 'col-md-6' }} mb-3">
+                    <label class="form-label fw-bold">
+                        {{ form_label(child) }}
+                        {% if child.vars.required %}<span style="color:var(--accent);margin-left:2px;">*</span>{% endif %}
+                    </label>
+                    {% if child.vars.name == 'image' %}
+                        <div class="input-group">
+                            {{ form_widget(child, {'attr': {'class': 'form-control' ~ (hasError ? ' is-invalid' : ''), 'accept': 'image/*'}}) }}
+                            <span class="input-group-text"><i class="fas fa-image"></i></span>
+                        </div>
+                        <div class="form-text" style="color:var(--muted);">JPEG, PNG, GIF or WebP · max 5 MB</div>
+                    {% else %}
+                        {{ form_widget(child, {'attr': {
+                            'class': 'form-control' ~ (hasError ? ' is-invalid' : ''),
+                            'data-required': child.vars.required ? 'true' : 'false',
+                            'data-label': child.vars.label
+                        }}) }}
+                    {% endif %}
+                    {% if hasError %}
+                        <div class="invalid-feedback d-block">
+                            {% for error in child.vars.errors %}{{ error.message }}{% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+
+    {# Genre autocomplete suggestions #}
+    <datalist id="genre-suggestions">
+        {% for g in ['Fiction', 'Non-Fiction', 'Science Fiction', 'Fantasy', 'Mystery', 'Thriller',
+                     'Horror', 'Romance', 'Historical Fiction', 'Biography', 'Autobiography',
+                     'Science', 'Philosophy', 'Psychology', 'Self-Help', 'Business',
+                     'History', 'Travel', 'Cooking', 'Art', 'Poetry', 'Drama',
+                     'Children', 'Young Adult', 'Graphic Novel', 'Comics', 'Religion'] %}
+            <option value="{{ g }}">
+        {% endfor %}
+    </datalist>
+
+    <div class="row mt-3">
+        <div class="col-12">
+            <button type="submit" class="btn btn-primary btn-lg" id="bookSubmitBtn">
+                <i class="fas fa-save me-2"></i>{{ button_label|default('Save Book') }}
+            </button>
+        </div>
+    </div>
+
+{{ form_end(form) }}
+
+<style>
+.alert-inline {
+    display: flex; gap: .75rem; align-items: flex-start;
+    padding: .85rem 1rem; border-radius: 10px; margin-bottom: 1.25rem;
+    font-size: .875rem;
+}
+.alert-inline--error {
+    background: #fdf2f2; border: 1px solid #f5c6cb; color: #842029;
+}
+.alert-inline i { margin-top: 2px; font-size: 1rem; flex-shrink: 0; }
+.is-invalid { border-color: #dc3545 !important; }
+.invalid-feedback { color: #dc3545; font-size: .8rem; margin-top: .25rem; }
+</style>
+
+<script>
+document.getElementById('bookForm').addEventListener('submit', function(e) {
+    const banner  = document.getElementById('clientErrorBanner');
+    const list    = document.getElementById('clientErrorList');
+    const missing = [];
+
+    // Clear previous highlights
+    this.querySelectorAll('[data-required="true"]').forEach(function(el) {
+        el.classList.remove('is-invalid');
+    });
+
+    // Check each required field
+    this.querySelectorAll('[data-required="true"]').forEach(function(el) {
+        if (!el.value.trim()) {
+            el.classList.add('is-invalid');
+            missing.push(el.dataset.label || el.name);
+        }
+    });
+
+    if (missing.length > 0) {
+        e.preventDefault();
+        list.innerHTML = missing.map(function(m) { return '<li>' + m + '</li>'; }).join('');
+        banner.style.display = 'flex';
+        banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else {
+        banner.style.display = 'none';
+    }
+});
+
+// Remove red border as user types
+document.getElementById('bookForm').addEventListener('input', function(e) {
+    if (e.target.dataset.required === 'true' && e.target.value.trim()) {
+        e.target.classList.remove('is-invalid');
+        // Hide banner if no more invalid fields
+        if (!document.querySelector('#bookForm .is-invalid')) {
+            document.getElementById('clientErrorBanner').style.display = 'none';
+        }
+    }
+});
+</script>
+

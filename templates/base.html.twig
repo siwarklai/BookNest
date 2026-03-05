@@ -1,17 +1,875 @@
-<!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="UTF-8">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
-        {% block stylesheets %}
-        {% endblock %}
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}BookNest — Your Reading Universe{% endblock %}</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>📚</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
 
-        {% block javascripts %}
-            {% block importmap %}{{ importmap('app') }}{% endblock %}
-        {% endblock %}
-    </head>
-    <body>
+    {% block stylesheets %}
+    <style>
+        :root {
+            --bg:           #faf7f4;   /* warm ivory */
+            --surface:      #ffffff;
+            --surface2:     #f5efe8;   /* warm parchment */
+            --primary:      #7c5c8a;   /* dusty plum */
+            --primary-dark: #5e3e6d;   /* deep plum */
+            --accent:       #c4856a;   /* terracotta */
+            --text:         #1c1018;   /* near-black, warm */
+            --body:         #4a3545;   /* plum-brown */
+            --muted:        #9b8a95;   /* dusty mauve */
+            --border:       #e4d9de;   /* warm rose-grey */
+            --success:      #5a8a6b;   /* muted sage */
+            --danger:       #c45a5a;   /* muted rose-red */
+            --radius:       14px;
+            --shadow-sm: 0 1px 4px rgba(28,16,24,.06), 0 1px 2px rgba(28,16,24,.04);
+            --shadow-md: 0 4px 24px rgba(28,16,24,.10);
+            --shadow-lg: 0 16px 56px rgba(28,16,24,.14);
+            --transition: .2s ease;
+
+            /* Legacy aliases used in older templates */
+            --navy:   var(--text);
+            --ink:    var(--body);
+            --cream:  var(--bg);
+            --white:  var(--surface);
+            --gold:   var(--accent);
+        }
+        *, *::before, *::after { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--body);
+            min-height: 100vh;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+        h1,h2,h3,h4,h5 { font-family: 'Playfair Display', serif; line-height: 1.3; color: var(--text); }
+
+        /* ── Navbar ── */
+        .site-nav {
+            background: var(--surface);
+            position: sticky; top: 0; z-index: 1000;
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 1px 6px rgba(15,23,42,.05);
+        }
+        .site-nav .container { display:flex; align-items:center; height:64px; gap:8px; }
+        .nav-brand {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.25rem; font-weight: 700;
+            color: var(--primary) !important; text-decoration: none;
+            display: flex; align-items: center; gap: 8px;
+            white-space: nowrap; margin-right: 12px;
+        }
+        .nav-brand .dot { color: var(--accent); }
+        .nav-links { display:flex; align-items:center; gap:1px; flex:1; }
+        .nav-links .nav-link {
+            color: var(--body) !important;
+            font-size: .875rem; font-weight: 500;
+            padding: 6px 12px !important;
+            border-radius: 8px;
+            transition: all var(--transition);
+            text-decoration: none;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .nav-links .nav-link:hover { color: var(--primary) !important; background: var(--surface2); }
+        .nav-right { display:flex; align-items:center; gap:8px; margin-left:auto; }
+        .nav-cart {
+            position: relative; color: var(--body);
+            font-size: 1.05rem; text-decoration: none;
+            padding: 6px 10px; border-radius: 8px;
+            transition: all var(--transition);
+        }
+        .nav-cart:hover { color: var(--primary); background: var(--surface2); }
+        .cart-badge {
+            position: absolute; top: 1px; right: 1px;
+            background: var(--primary); color: #fff;
+            font-size: .58rem; font-weight: 700;
+            width: 15px; height: 15px; border-radius: 50%;
+            display: flex; align-items:center; justify-content:center;
+        }
+        .nav-avatar {
+            width: 34px; height: 34px;
+            background: var(--surface2);
+            border: 2px solid var(--border);
+            border-radius: 50%;
+            display: flex; align-items:center; justify-content:center;
+            color: var(--primary); font-size: .8rem; font-weight: 700;
+            cursor: pointer; user-select: none;
+        }
+        .btn-nav-ghost {
+            background: transparent;
+            border: 1.5px solid var(--border);
+            color: var(--body) !important;
+            font-size: .8rem; padding: 5px 14px;
+            border-radius: 20px; text-decoration: none;
+            transition: all var(--transition);
+        }
+        .btn-nav-ghost:hover { background: var(--bg); color: var(--primary) !important; border-color: var(--primary); }
+        .btn-nav-solid {
+            background: var(--primary); border: none;
+            color: #fff !important; font-size: .8rem; font-weight: 600;
+            padding: 6px 16px; border-radius: 20px;
+            text-decoration: none; transition: all var(--transition);
+        }
+        .btn-nav-solid:hover { background: var(--primary-dark); }
+
+        /* Dropdown */
+        .dropdown-menu {
+            border: 1px solid var(--border); border-radius: var(--radius);
+            box-shadow: var(--shadow-md); padding: 6px; min-width: 175px;
+            background: var(--surface);
+        }
+        .dropdown-item {
+            border-radius: 8px; font-size: .875rem;
+            padding: 7px 12px; color: var(--body);
+            display: flex; align-items: center; gap: 8px;
+        }
+        .dropdown-item:hover { background: var(--surface2); color: var(--primary); }
+        .dropdown-item.text-danger { color: var(--danger) !important; }
+        .dropdown-item.text-danger:hover { background: #fef2f2; }
+        .dropdown-divider { margin: 4px 0; border-color: var(--border); }
+
+        /* Layout */
+        .page-wrap { padding: 40px 0 80px; }
+        .page-header { margin-bottom: 36px; }
+        .page-header h1 { font-size: 2rem; color: var(--text); margin-bottom: 6px; }
+        .page-header p { color: var(--muted); font-size: .95rem; }
+
+        /* Cards */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+        .card-hover { transition: transform var(--transition), box-shadow var(--transition); }
+        .card-hover:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+
+        /* Book cards */
+        .book-cover { width:100%; height:320px; object-fit:cover; display:block; }
+        .book-cover-placeholder {
+            height: 320px;
+            background: linear-gradient(160deg, #f5efe8 0%, #e8d5c4 100%);
+            display: flex; align-items:center; justify-content:center;
+            color: var(--muted); font-size: 3rem;
+        }
+        .book-info { padding: 14px 16px 12px; }
+        .book-title {
+            font-family: 'Playfair Display', serif;
+            font-size: .93rem; font-weight: 600;
+            color: var(--text); line-height: 1.4; margin-bottom: 3px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+        }
+        .book-author { font-size: .79rem; color: var(--muted); margin-bottom: 8px; }
+        .book-footer {
+            padding: 10px 16px;
+            border-top: 1px solid var(--border);
+            display:flex; align-items:center; justify-content:space-between;
+        }
+        .book-price { font-weight: 700; font-size: .93rem; color: var(--text); }
+        .genre-pill {
+            display: inline-block; font-size: .68rem; font-weight: 600;
+            text-transform: uppercase; letter-spacing: .04em;
+            padding: 3px 8px; border-radius: 20px;
+            background: var(--surface2); color: var(--primary);
+            border: 1px solid var(--border);
+        }
+        .ai-badge {
+            position: absolute; top: 10px; left: 10px;
+            background: var(--primary); color: #fff;
+            font-size: .62rem; font-weight: 700;
+            padding: 3px 8px; border-radius: 20px;
+            letter-spacing: .05em; text-transform: uppercase; z-index: 2;
+        }
+
+        /* Buttons */
+        .btn {
+            font-family: 'Inter', sans-serif; font-weight: 600;
+            font-size: .875rem; padding: 9px 22px;
+            border-radius: 10px; border: none; cursor: pointer;
+            transition: all var(--transition); text-decoration: none;
+            display: inline-flex; align-items: center; gap: 7px;
+        }
+        .btn-primary { background: var(--primary) !important; color: #fff !important; }
+        .btn-primary:hover { background: var(--primary-dark) !important; color:#fff !important; transform: translateY(-1px); box-shadow: 0 4px 18px rgba(94,62,109,.40); }
+        .btn-accent { background: var(--accent) !important; color: #fff !important; }
+        .btn-accent:hover { background: #b5704f !important; color:#fff !important; }
+        .btn-ghost { background: transparent !important; color: var(--body) !important; border: 1.5px solid var(--border) !important; }
+        .btn-ghost:hover { background: var(--surface2) !important; color: var(--primary) !important; border-color: var(--primary) !important; }
+        .btn-sm { font-size: .8rem; padding: 6px 14px; border-radius: 8px; }
+        .btn-success { background: var(--success) !important; color: #fff !important; }
+        .btn-success:hover { background: #4a7a5a !important; color:#fff !important; }
+        .btn-danger { background: var(--danger) !important; color: #fff !important; }
+        .btn-warning { background: var(--accent) !important; color: #fff !important; }
+        .btn-outline-secondary { background:transparent !important; color: var(--muted) !important; border:1.5px solid var(--border) !important; }
+        .btn-outline-secondary:hover { background: var(--bg) !important; color: var(--body) !important; }
+        .btn-outline-primary { background:transparent !important; color: var(--primary) !important; border:1.5px solid var(--primary) !important; }
+        .btn-outline-primary:hover { background: var(--primary) !important; color:#fff !important; }
+        .btn-outline-warning { background:transparent !important; color: var(--accent) !important; border:1.5px solid var(--accent) !important; }
+        .btn-outline-warning:hover { background: var(--accent) !important; color: #fff !important; }
+        .btn-outline-danger { background:transparent !important; color: var(--danger) !important; border:1.5px solid var(--danger) !important; }
+        .btn-outline-danger:hover { background: var(--danger) !important; color:#fff !important; }
+        .btn-outline-info { background:transparent !important; color: var(--primary) !important; border:1.5px solid var(--border) !important; }
+        .btn-outline-info:hover { background: var(--primary) !important; color:#fff !important; }
+        .btn-light { background: var(--surface2) !important; color: var(--primary) !important; border: 1.5px solid var(--border) !important; }
+        .btn-light:hover { background: #ecddd3 !important; }
+
+        /* Alerts */
+        .alert {
+            border: none; border-radius: var(--radius);
+            padding: 13px 18px; font-size: .875rem; margin-bottom: 18px;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .alert-success { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+        .alert-danger  { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+        .alert-info    { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+        .alert-warning { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+        .alert .btn-close { margin-left: auto; opacity: .5; }
+
+        /* Stats chips */
+        .stat-chip {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 20px 24px; text-align: center;
+        }
+        .stat-chip .stat-value { font-size: 1.9rem; font-weight: 700; color: var(--primary); line-height: 1; }
+        .stat-chip .stat-label { font-size: .75rem; color: var(--muted); margin-top: 5px; text-transform: uppercase; letter-spacing: .05em; }
+
+        /* Progress */
+        .progress { height: 6px; border-radius: 10px; background: var(--border); overflow: hidden; }
+        .progress-bar { background: var(--primary); border-radius: 10px; transition: width .4s ease; }
+
+        /* Section title */
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.35rem; font-weight: 700; color: var(--text);
+            margin-bottom: 20px;
+            display: flex; align-items: center; gap: 10px;
+        }
+        .section-title::after {
+            content: ''; flex: 1;
+            height: 1px; background: var(--border); margin-left: 4px;
+        }
+
+        /* Forms */
+        .form-control, .form-select {
+            border: 1.5px solid var(--border); border-radius: 10px;
+            padding: 9px 14px; font-size: .875rem; color: var(--body);
+            background: var(--surface); font-family: 'Inter', sans-serif;
+            transition: border-color var(--transition), box-shadow var(--transition);
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(124,92,138,.13); outline: none;
+        }
+        .form-label { font-size: .82rem; font-weight: 600; color: var(--text); margin-bottom: 5px; }
+        .form-text  { font-size: .78rem; color: var(--muted); }
+        .form-check-input:checked { background-color: var(--primary); border-color: var(--primary); }
+
+        /* Table */
+        .clean-table { width:100%; border-collapse: collapse; }
+        .clean-table th { font-size: .73rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; padding: 12px 16px; border-bottom: 2px solid var(--border); }
+        .clean-table td { padding: 13px 16px; border-bottom: 1px solid var(--border); font-size: .875rem; color: var(--body); vertical-align: middle; }
+        .clean-table tr:last-child td { border-bottom: none; }
+        .clean-table tr:hover td { background: var(--bg); }
+
+        /* Misc */
+        .badge { font-size: .72rem; font-weight: 600; padding: 4px 10px; border-radius: 20px; }
+        .bg-success { background: var(--success) !important; }
+        .bg-danger  { background: var(--danger) !important; }
+        .bg-primary { background: var(--primary) !important; }
+        .bg-warning { background: var(--accent) !important; }
+        .bg-secondary { background: var(--muted) !important; }
+        .bg-success-soft { background: #ecfdf5; color: #065f46; }
+        .bg-danger-soft  { background: #fef2f2; color: #991b1b; }
+        .text-accent { color: var(--accent); }
+        .text-muted  { color: var(--muted) !important; }
+        .text-success { color: var(--success) !important; }
+        .text-danger  { color: var(--danger) !important; }
+        .text-warning { color: #b45309 !important; }
+        .stretched-link::after { position:absolute; inset:0; z-index:1; content:''; }
+        .divider { height:1px; background: var(--border); border:none; margin: 16px 0; }
+
+        /* ── Page header ── */
+        .page-title  { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--text); margin-bottom: 4px; }
+        .page-subtitle { color: var(--muted); font-size: .95rem; }
+
+        /* ── KPI chips row ── */
+        .kpi-row { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 2.5rem; }
+        .kpi-chip { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: .9rem 1.4rem; display: flex; flex-direction: column; align-items: center; min-width: 100px; box-shadow: var(--shadow-sm); }
+        .kpi-value { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; color: var(--primary); line-height: 1; }
+        .kpi-label { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-top: 4px; }
+
+        /* ── Shelf grid ── */
+        .shelf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        .shelf-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; }
+        .shelf-panel--wide { grid-column: 1 / -1; }
+        .accent-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 8px; vertical-align: middle; }
+
+        /* ── Reading rows ── */
+        .reading-row { display: flex; gap: 1rem; margin-bottom: 1.25rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border); }
+        .reading-row:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .reading-thumb { display: block; flex-shrink: 0; width: 52px; height: 70px; border-radius: 6px; overflow: hidden; }
+        .reading-thumb--sm { width: 44px; height: 58px; }
+        .reading-thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .thumb-placeholder { width: 100%; height: 100%; background: var(--border); display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 1.1rem; }
+        .reading-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+        .reading-title { font-weight: 600; color: var(--text); text-decoration: none; font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .reading-title:hover { color: var(--primary); }
+        .reading-author { font-size: .78rem; color: var(--muted); }
+        .read-progress { height: 5px; background: var(--border); border-radius: 99px; overflow: hidden; margin: 4px 0; }
+        .read-bar { height: 100%; background: var(--primary); border-radius: 99px; transition: width .4s ease; }
+        .read-meta { font-size: .75rem; color: var(--muted); }
+
+        /* ── Reading actions ── */
+        .reading-actions { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: 6px; }
+        .inline-form { display: flex; gap: .4rem; align-items: center; }
+        .page-input { width: 72px; padding: 4px 8px; border: 1.5px solid var(--border); border-radius: 8px; font-size: .82rem; color: var(--text); background: var(--bg); outline: none; }
+        .page-input:focus { border-color: var(--primary); }
+        .btn-small { padding: 4px 12px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--surface); color: var(--body); font-size: .8rem; font-weight: 600; cursor: pointer; transition: all var(--transition); }
+        .btn-small:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .btn-small--done { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+        .btn-small--done:hover { background: var(--success); border-color: var(--success); color: #fff; }
+
+        /* ── Star rating ── */
+        .star-row { display: flex; gap: 2px; align-items: center; margin: 3px 0; }
+        .star { color: var(--border); font-size: 1rem; }
+        .star--lit { color: var(--accent); }
+        .rating-select { padding: 3px 8px; border: 1.5px solid var(--border); border-radius: 8px; font-size: .82rem; background: var(--bg); color: var(--text); }
+
+        /* ── Genre bar chart ── */
+        .genre-bar-row { display: flex; align-items: center; gap: .75rem; margin-bottom: .65rem; }
+        .genre-bar-label { font-size: .82rem; font-weight: 600; color: var(--text); min-width: 80px; }
+        .genre-bar-track { flex: 1; height: 8px; background: var(--border); border-radius: 99px; overflow: hidden; }
+        .genre-bar-fill { height: 100%; background: var(--primary); border-radius: 99px; transition: width .5s ease; }
+        .genre-bar-count { font-size: .78rem; color: var(--muted); min-width: 18px; text-align: right; }
+
+        /* ── Empty state ── */
+        .empty-shelf { text-align: center; padding: 2rem; color: var(--muted); font-size: .9rem; }
+        .finished-row .reading-title { font-size: .85rem; }
+
+        /* ── Book detail page ── */
+        .breadcrumb-nav { display: flex; align-items: center; gap: 6px; font-size: .82rem; color: var(--muted); margin-bottom: 1.75rem; }
+        .breadcrumb-nav a { color: var(--muted); text-decoration: none; }
+        .breadcrumb-nav a:hover { color: var(--primary); }
+
+        /* ── Admin table ── */
+        .admin-table { width:100%; border-collapse:collapse; }
+        .admin-table thead th { background:var(--surface2); color:var(--body); font-size:.75rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; padding:10px 16px; border-bottom:2px solid var(--border); }
+        .admin-table tbody tr { border-bottom:1px solid var(--border); transition:background var(--transition); }
+        .admin-table tbody tr:last-child { border-bottom:none; }
+        .admin-table tbody tr:hover { background:var(--surface2); }
+        .admin-table td { padding:13px 16px; font-size:.875rem; color:var(--body); vertical-align:middle; }
+        .status-badge { display:inline-flex; align-items:center; padding:3px 10px; border-radius:20px; font-size:.72rem; font-weight:700; letter-spacing:.04em; }
+        .status-badge--completed { background:#ecfdf5; color:#065f46; }
+        .status-badge--pending   { background:#fef9ec; color:#92400e; }
+        .status-badge--cancelled { background:#fef2f2; color:#991b1b; }
+        .detail-table { width:100%; border-collapse:collapse; }
+        .detail-table tr { border-bottom:1px solid var(--border); }
+        .detail-table tr:last-child { border-bottom:none; }
+        .detail-table th { padding:10px 0; width:38%; font-size:.8rem; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+        .detail-table td { padding:10px 0; font-size:.9rem; color:var(--text); font-weight:500; }
+        .bc-sep { color: var(--border); }
+        .book-detail { display: grid; grid-template-columns: 220px 1fr 260px; gap: 2.5rem; align-items: start; }
+        .detail-cover-img { width: 100%; border-radius: 12px; box-shadow: var(--shadow-lg); }
+        .detail-cover-placeholder { width: 100%; aspect-ratio: 2/3; background: linear-gradient(160deg, #f5efe8, #e8d5c4); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 2rem; }
+        .detail-title { font-family: 'Playfair Display', serif; font-size: 1.75rem; color: var(--text); margin-bottom: .3rem; line-height: 1.2; }
+        .detail-author { color: var(--muted); font-size: .95rem; margin-bottom: .75rem; }
+        .detail-chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: 1rem; }
+        .d-chip { padding: 3px 10px; border-radius: 99px; background: var(--surface2); color: var(--primary); font-size: .76rem; font-weight: 500; border: 1px solid var(--border); }
+        .d-chip--green { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+        .detail-description { font-size: .9rem; color: var(--body); line-height: 1.7; margin: 1rem 0; }
+        .detail-buy { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-top: 1.25rem; }
+        .detail-price { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 700; color: var(--text); }
+        .btn-buy { padding: 10px 22px; border-radius: 10px; background: var(--primary); color: #fff; font-weight: 600; font-size: .9rem; border: none; cursor: pointer; transition: all var(--transition); }
+        .btn-buy:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: 0 4px 18px rgba(94,62,109,.40); }
+        .sold-badge { background: #fef2f2; color: #991b1b; padding: 4px 12px; border-radius: 99px; font-size: .8rem; font-weight: 600; }
+        .detail-tracker { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; }
+        .tracker-title { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--text); margin-bottom: 1rem; }
+        .tracker-done { display: flex; align-items: center; gap: .5rem; background: #ecfdf5; border-radius: 10px; padding: .6rem .9rem; margin-bottom: .75rem; }
+        .tracker-progress-label { display: flex; justify-content: space-between; font-size: .8rem; color: var(--muted); margin-bottom: 4px; }
+
+        @media (max-width: 900px) {
+            .book-detail { grid-template-columns: 160px 1fr; }
+            .detail-tracker { grid-column: 1 / -1; }
+        }
+
+        /* ── Auth pages ── */
+        .auth-wrap { min-height: 70vh; display: flex; align-items: center; justify-content: center; padding: 2rem 1rem; }
+        .auth-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 2.5rem 2rem; width: 100%; max-width: 400px; box-shadow: var(--shadow-md); }
+        .auth-brand { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; color: var(--primary); margin-bottom: .75rem; }
+        .auth-title { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--text); margin-bottom: .25rem; }
+        .auth-sub { color: var(--muted); font-size: .88rem; margin-bottom: 1.5rem; }
+        .auth-form { display: flex; flex-direction: column; gap: .75rem; }
+        .auth-field { display: flex; flex-direction: column; }
+        .name-row { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+        .auth-input, .auth-select { padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 10px; font-size: .9rem; color: var(--text); background: var(--bg); outline: none; transition: border-color var(--transition); width: 100%; box-sizing: border-box; }
+        .auth-input:focus, .auth-select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(124,92,138,.12); }
+        .auth-remember { display: flex; align-items: center; gap: 8px; font-size: .82rem; color: var(--muted); cursor: pointer; }
+        .auth-submit { margin-top: .25rem; padding: 11px; border-radius: 10px; background: var(--primary); color: #fff; font-weight: 600; font-size: .92rem; border: none; cursor: pointer; transition: all var(--transition); }
+        .auth-submit:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: 0 4px 18px rgba(94,62,109,.40); }
+        .auth-error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; border-radius: 10px; padding: .6rem .9rem; font-size: .85rem; margin-bottom: .5rem; }
+        .auth-switch { margin-top: 1.25rem; font-size: .85rem; color: var(--muted); text-align: center; }
+        .auth-switch a { color: var(--primary); text-decoration: none; font-weight: 600; }
+        .register-form { /* passthrough */ }
+
+        /* ── Footer ── */
+        .site-footer { background: var(--surface); border-top: 1px solid var(--border); color: var(--muted); padding: 40px 0; font-size: .85rem; }
+        .site-footer .brand { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--primary); margin-bottom: 6px; }
+        .site-footer a { color: var(--muted); text-decoration: none; transition: color var(--transition); }
+        .site-footer a:hover { color: var(--primary); }
+
+        @media (max-width: 768px) {
+            .page-header h1, .page-title { font-size: 1.5rem; }
+            .book-cover, .book-cover-placeholder { height: 240px; }
+            .shelf-grid { grid-template-columns: 1fr; }
+            .kpi-row { gap: .6rem; }
+            .kpi-chip { min-width: 80px; padding: .7rem 1rem; }
+            .kpi-value { font-size: 1.4rem; }
+        }
+
+        /* ════════════════════════════════════════
+           ✨  VISUAL LIFE  — global enhancements
+           ════════════════════════════════════════ */
+
+        /* 1 ▸ Subtle dot‑grid texture on the page canvas */
+        body {
+            background-image: radial-gradient(circle, rgba(124,92,138,.055) 1.2px, transparent 1.2px);
+            background-size: 26px 26px;
+        }
+
+        /* 2 ▸ Glassmorphism navbar */
+        .site-nav {
+            background: rgba(250,247,244,.87) !important;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(228,217,222,.65);
+        }
+
+        /* 3 ▸ Brand dot colour‑cycles */
+        .nav-brand .dot { animation: dotCycle 5s ease-in-out infinite; }
+        @keyframes dotCycle {
+            0%,100% { color: var(--accent); }
+            50%      { color: #a07bc4; }
+        }
+
+        /* 4 ▸ Richer book‑card hover: lift + coloured top glow */
+        .card-hover {
+            transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-7px) !important;
+            box-shadow:
+                0 -2px 0 0 var(--primary),
+                0 20px 56px rgba(124,92,138,.20),
+                0 4px 14px rgba(28,16,24,.08) !important;
+        }
+
+        /* 5 ▸ AI badge get a gradient + glow */
+        .ai-badge {
+            background: linear-gradient(135deg, var(--primary) 0%, #9b6eb5 100%) !important;
+            box-shadow: 0 2px 10px rgba(94,62,109,.40);
+            border-radius: 20px;
+        }
+
+        /* 6 ▸ Genre pill gets warmer gradient + coloured border */
+        .genre-pill {
+            background: linear-gradient(135deg, var(--surface2) 0%, rgba(196,133,106,.14) 100%) !important;
+            border-color: rgba(124,92,138,.28) !important;
+            color: var(--primary-dark) !important;
+        }
+
+        /* 7 ▸ Cart badge gentle pulse */
+        .cart-badge { animation: cartPulse 2.4s ease-in-out infinite; }
+        @keyframes cartPulse {
+            0%,100% { transform: scale(1); }
+            50%      { transform: scale(1.2); }
+        }
+
+        /* 8 ▸ Button active press */
+        .btn:active { transform: scale(.96) !important; }
+
+        /* 9 ▸ Gradient page / section titles */
+        .page-title {
+            background: linear-gradient(125deg, var(--text) 35%, var(--primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: inline-block;
+        }
+        .section-title i {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* 10 ▸ KPI chip coloured left accent */
+        .kpi-chip {
+            border-left: 3px solid var(--primary) !important;
+            transition: box-shadow .2s ease, transform .2s ease;
+        }
+        .kpi-chip:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(124,92,138,.14) !important;
+        }
+
+        /* 11 ▸ Stat chip glow on hover */
+        .stat-chip {
+            transition: transform .2s ease, box-shadow .2s ease;
+            cursor: default;
+        }
+        .stat-chip:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(124,92,138,.14);
+        }
+
+        /* 12 ▸ Footer rainbow divider */
+        .site-footer { position: relative; background: linear-gradient(180deg, #f5ede4 0%, var(--surface) 100%) !important; }
+        .site-footer::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, transparent 0%, var(--primary) 30%, var(--accent) 70%, transparent 100%);
+            opacity: .6;
+        }
+
+        /* 13 ▸ Styled scrollbar */
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 99px; opacity: .5; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+        /* 14 ▸ Focus ring */
+        :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; border-radius: 6px; }
+
+        /* 15 ▸ Keyframe library */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes floatBob {
+            0%,100% { transform: translateY(0); }
+            50%      { transform: translateY(-12px); }
+        }
+        @keyframes shimmerSlide {
+            from { background-position: -200% center; }
+            to   { background-position: 200% center; }
+        }
+        @keyframes scalePop {
+            0%   { transform: scale(.88); opacity: 0; }
+            100% { transform: scale(1);   opacity: 1; }
+        }
+
+        /* 16 ▸ Staggered card entrance */
+        .books-animate .col-6:nth-child(1)  { animation: fadeInUp .45s ease both; }
+        .books-animate .col-6:nth-child(2)  { animation: fadeInUp .45s .07s ease both; }
+        .books-animate .col-6:nth-child(3)  { animation: fadeInUp .45s .14s ease both; }
+        .books-animate .col-6:nth-child(4)  { animation: fadeInUp .45s .21s ease both; }
+        .books-animate .col-6:nth-child(5)  { animation: fadeInUp .45s .28s ease both; }
+        .books-animate .col-6:nth-child(6)  { animation: fadeInUp .45s .35s ease both; }
+        .books-animate .col-6:nth-child(7)  { animation: fadeInUp .45s .42s ease both; }
+        .books-animate .col-6:nth-child(8)  { animation: fadeInUp .45s .49s ease both; }
+
+        /* 17 ▸ Status badge subtle ring */
+        .status-badge--completed { box-shadow: 0 0 0 2px rgba(90,138,107,.25); }
+        .status-badge--pending   { box-shadow: 0 0 0 2px rgba(196,133,106,.25); }
+        .status-badge--cancelled { box-shadow: 0 0 0 2px rgba(196,90,90,.25); }
+
+        /* 18 ▸ Admin table row highlight on hover more vivid */
+        .admin-table tbody tr:hover { background: var(--surface2) !important; }
+        .admin-table tbody tr { transition: background .18s ease; }
+
+        /* 19 ▸ Shelf panel subtle glow border on hover */
+        .shelf-panel {
+            transition: box-shadow .2s ease, border-color .2s ease;
+        }
+        .shelf-panel:hover {
+            border-color: rgba(124,92,138,.3);
+            box-shadow: 0 4px 20px rgba(124,92,138,.10);
+        }
+
+        /* 20 ▸ Dash panel hover glow */
+        .dash-panel {
+            transition: box-shadow .2s ease;
+        }
+        .dash-panel:hover {
+            box-shadow: 0 4px 24px rgba(124,92,138,.12) !important;
+        }
+
+        /* ══ Bootstrap utility overrides — keep everything on-theme ══ */
+
+        /* bg utilities */
+        .bg-info    { background-color: var(--primary)  !important; color: #fff !important; }
+        .bg-light   { background-color: var(--surface2) !important; color: var(--body) !important; }
+        .bg-primary { background-color: var(--primary)  !important; color: #fff !important; }
+        .bg-secondary{ background-color: var(--muted)   !important; color: #fff !important; }
+        .bg-warning { background-color: var(--accent)   !important; color: #fff !important; }
+        .bg-success { background-color: var(--success)  !important; color: #fff !important; }
+        .bg-danger  { background-color: var(--danger)   !important; color: #fff !important; }
+
+        /* text utilities */
+        .text-info    { color: var(--primary) !important; }
+        .text-primary { color: var(--primary) !important; }
+        .text-success { color: var(--success) !important; }
+        .text-danger  { color: var(--danger)  !important; }
+        .text-warning { color: var(--accent)  !important; }
+        .text-dark    { color: var(--text)    !important; }
+        .text-white   { color: #fff           !important; }
+        .text-secondary { color: var(--muted) !important; }
+
+        /* card chrome */
+        .card-header {
+            background: var(--surface2);
+            border-bottom: 1px solid var(--border);
+            color: var(--text);
+            font-weight: 600;
+            font-size: .875rem;
+            padding: 14px 20px;
+        }
+        .card-header.bg-info    { background: var(--primary)  !important; }
+        .card-header.bg-success { background: var(--success)  !important; }
+        .card-header.bg-warning { background: var(--accent)   !important; }
+        .card-footer {
+            background: var(--surface2);
+            border-top: 1px solid var(--border);
+            padding: 14px 20px;
+        }
+        .card-body { padding: 20px; }
+
+        /* tables */
+        .table { color: var(--body); border-color: var(--border); }
+        .table > :not(:first-child) { border-color: var(--border); }
+        .table-dark thead tr, thead.table-dark tr, .table-dark {
+            background-color: var(--text) !important; color: #fff !important;
+        }
+        .table-dark th, .table-dark td {
+            border-color: rgba(255,255,255,.08) !important; color: #fff !important;
+        }
+        .table-hover tbody tr:hover > td, .table-hover > tbody > tr:hover > * {
+            background-color: var(--bg) !important; color: var(--body) !important;
+        }
+        .table-striped > tbody > tr:nth-of-type(odd) > * {
+            background-color: rgba(124,92,138,.04) !important;
+        }
+        .table-active > *, .table-active { background-color: var(--surface2) !important; }
+        .table-borderless > :not(:first-child) { border: none; }
+        .table th { font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; padding: 10px 12px; }
+        .table td { padding: 11px 12px; font-size: .875rem; color: var(--body); }
+
+        /* Bootstrap breadcrumb */
+        .breadcrumb { background: transparent; padding: 0; margin-bottom: 1.5rem; --bs-breadcrumb-divider-color: var(--border); }
+        .breadcrumb-item a { color: var(--muted); text-decoration: none; font-size: .82rem; }
+        .breadcrumb-item a:hover { color: var(--primary); }
+        .breadcrumb-item.active { color: var(--body); font-size: .82rem; }
+        .breadcrumb-item + .breadcrumb-item::before { color: var(--border); }
+
+        /* img-thumbnail */
+        .img-thumbnail {
+            border: 2px solid var(--border); border-radius: 8px;
+            background: var(--surface2); padding: 2px;
+        }
+
+        /* btn-group spacing */
+        .btn-group > .btn { border-radius: 8px !important; margin: 0 2px; }
+
+        /* Bootstrap badge */
+        .badge { border-radius: 20px !important; font-weight: 600 !important; font-size: .72rem !important; }
+        span.badge.bg-light { color: var(--body) !important; border: 1px solid var(--border) !important; }
+
+        /* Bootstrap form overrides */
+        .form-check-input:checked { background-color: var(--primary) !important; border-color: var(--primary) !important; }
+        .form-switch .form-check-input:checked { background-color: var(--primary) !important; }
+        select.form-select, input.form-control, textarea.form-control {
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            background: var(--surface);
+            color: var(--body);
+            font-size: .875rem;
+        }
+        select.form-select:focus, input.form-control:focus, textarea.form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(124,92,138,.13);
+            outline: none;
+        }
+    </style>
+    {% endblock %}
+
+    {% block javascripts %}
+        {% block importmap %}{{ importmap('app') }}{% endblock %}
+    {% endblock %}
+</head>
+<body>
+
+<nav class="site-nav">
+    <div class="container">
+        <a class="nav-brand" href="{{ path('app_home') }}">
+            <i class="fas fa-book-open"></i> BookNest<span class="dot">.</span>
+        </a>
+
+        <div class="nav-links d-none d-lg-flex">
+            {% if app.user and app.user.isAdmin %}
+            <a class="nav-link" href="{{ path('app_admin_dashboard') }}">
+                <i class="fas fa-house"></i> Home
+            </a>
+            {% elseif app.user and app.user.isSupplier %}
+            <a class="nav-link" href="{{ path('app_supplier_dashboard') }}">
+                <i class="fas fa-house"></i> Home
+            </a>
+            {% else %}
+            <a class="nav-link" href="{{ path('app_home') }}"><i class="fas fa-home"></i> Home</a>
+            {% endif %}
+
+            <div class="dropdown">
+                <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                    <i class="fas fa-book"></i> Books
+                </a>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="{{ path('app_product_index') }}"><i class="fas fa-list"></i> All Books</a></li>
+                    {% if app.user and (app.user.isSupplier or app.user.isAdmin) %}
+                        <li><a class="dropdown-item" href="{{ path('app_product_new') }}"><i class="fas fa-plus"></i> Add Book</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+
+            {% if app.user and app.user.isAdmin %}
+            <div class="dropdown">
+                <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                    <i class="fas fa-users"></i> Publishers
+                </a>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="{{ path('app_admin_publishers') }}"><i class="fas fa-users"></i> Publisher Accounts</a></li>
+                    <li><a class="dropdown-item" href="{{ path('app_admin_create_publisher') }}"><i class="fas fa-user-plus"></i> Create Publisher Account</a></li>
+                </ul>
+            </div>
+            {% endif %}
+
+            {% if app.user and app.user.isCustomer %}
+            <div class="dropdown">
+                <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                    <i class="fas fa-bag-shopping"></i> Orders
+                </a>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="{{ path('app_cart_show') }}"><i class="fas fa-shopping-cart"></i> My Cart</a></li>
+                    <li><a class="dropdown-item" href="{{ path('app_commande_index') }}"><i class="fas fa-receipt"></i> My Orders</a></li>
+                </ul>
+            </div>
+            {% elseif app.user and app.user.isAdmin %}
+            <a class="nav-link" href="{{ path('app_commande_index') }}">
+                <i class="fas fa-receipt"></i> All Orders
+            </a>
+            {% elseif app.user and app.user.isSupplier %}
+            <a class="nav-link" href="{{ path('app_commande_index') }}">
+                <i class="fas fa-receipt"></i> My Book Orders
+            </a>
+            {% endif %}
+
+            {% if app.user and app.user.isCustomer %}
+            <a class="nav-link" href="{{ path('app_reading_stats') }}">
+                <i class="fas fa-bookmark"></i> My Shelf
+            </a>
+            {% endif %}
+        </div>
+
+        <div class="nav-right">
+            {% if app.user %}
+                {% if app.user.isCustomer %}
+                <a class="nav-cart" href="{{ path('app_cart_show') }}">
+                    <i class="fas fa-shopping-bag"></i>
+                    {% set cartCount = (app.session.get('cart')|default({}))|length %}
+                    {% if cartCount > 0 %}<span class="cart-badge">{{ cartCount }}</span>{% endif %}
+                </a>
+                {% endif %}
+                <div class="dropdown">
+                    <div class="nav-avatar dropdown-toggle" data-bs-toggle="dropdown">
+                        {{ app.user.firstName|first|upper }}{{ app.user.lastName|first|upper }}
+                    </div>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li class="px-3 py-2">
+                            <div style="font-weight:600;font-size:.875rem;color:var(--text);">{{ app.user.fullName }}</div>
+                            <div style="font-size:.75rem;color:var(--muted);">{{ app.user.roleName }}</div>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{{ path('app_profile') }}"><i class="fas fa-user"></i> Profile</a></li>
+                        {% if app.user.isCustomer %}
+                        <li><a class="dropdown-item" href="{{ path('app_reading_stats') }}"><i class="fas fa-bookmark"></i> My Shelf</a></li>
+                        {% endif %}
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="{{ path('app_logout') }}"><i class="fas fa-sign-out-alt"></i> Sign Out</a></li>
+                    </ul>
+                </div>
+            {% else %}
+                <a class="btn-nav-ghost" href="{{ path('app_login') }}">Sign In</a>
+                <a class="btn-nav-solid" href="{{ path('app_register') }}">Join Free</a>
+            {% endif %}
+        </div>
+
+        <button class="d-lg-none ms-2" type="button" data-bs-toggle="collapse" data-bs-target="#mobileNav"
+                style="background:transparent;border:1.5px solid var(--border);border-radius:8px;padding:6px 10px;color:var(--body);">
+            <i class="fas fa-bars"></i>
+        </button>
+    </div>
+
+    <div class="collapse d-lg-none" id="mobileNav"
+         style="background:var(--bg);border-top:1px solid var(--border);">
+        <div class="container py-3" style="display:flex;flex-direction:column;gap:4px;">
+            <a class="nav-link" href="{{ path('app_home') }}">Home</a>
+            <a class="nav-link" href="{{ path('app_product_index') }}">All Books</a>
+            {% if app.user %}
+                {% if app.user.isCustomer %}
+                <a class="nav-link" href="{{ path('app_reading_stats') }}">My Shelf</a>
+                <a class="nav-link" href="{{ path('app_cart_show') }}">Cart</a>
+                {% endif %}
+                {% if app.user.isAdmin %}
+                <a class="nav-link" href="{{ path('app_commande_index') }}">All Orders</a>
+                {% endif %}
+                <a class="nav-link" style="color:var(--danger)!important;" href="{{ path('app_logout') }}">Sign Out</a>
+            {% else %}
+                <a class="nav-link" href="{{ path('app_login') }}">Sign In</a>
+                <a class="nav-link" href="{{ path('app_register') }}">Register</a>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+<main class="page-wrap">
+    <div class="container">
+        {% for type, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="alert alert-{{ type == 'error' ? 'danger' : type }} alert-dismissible fade show" role="alert">
+                    <i class="fas fa-{{ type == 'success' ? 'check-circle' : (type == 'error' ? 'exclamation-triangle' : 'info-circle') }}"></i>
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endfor %}
+
         {% block body %}{% endblock %}
-    </body>
+    </div>
+</main>
+
+<footer class="site-footer">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-5 mb-3 mb-md-0">
+                <div class="brand"><i class="fas fa-book-open me-2"></i>BookNest<span style="color:var(--accent)">.</span></div>
+                <div>Discover books. Track your reads. AI-powered recommendations every day.</div>
+            </div>
+            <div class="col-md-7 text-md-end">
+                <div class="d-flex gap-4 justify-content-md-end mb-2">
+                    <a href="{{ path('app_product_index') }}">Browse Books</a>
+                    {% if app.user and (app.user.isCustomer or app.user.isAdmin) %}<a href="{{ path('app_reading_stats') }}">My Shelf</a>{% endif %}
+                    <a href="{{ path('app_login') }}">Sign In</a>
+                </div>
+                <div>&copy; {{ "now"|date("Y") }} BookNest. Built for learning.</div>
+            </div>
+        </div>
+    </div>
+</footer>
+
+</body>
 </html>

@@ -1,0 +1,172 @@
+﻿{% extends 'base.html.twig' %}
+
+{% block title %}{{ product.name }} — BookNest.{% endblock %}
+
+{% block body %}
+
+{# ── Breadcrumb ── #}
+<nav class="breadcrumb-nav">
+    <a href="{{ path('app_home') }}">Home</a>
+    <span class="bc-sep">›</span>
+    <a href="{{ path('app_product_index') }}">Books</a>
+    <span class="bc-sep">›</span>
+    <span>{{ product.name }}</span>
+</nav>
+
+{# ── Book detail layout ── #}
+<div class="book-detail">
+
+    {# ── Left: cover ── #}
+    <div class="detail-cover">
+        {% if product.image %}
+            <img src="{{ asset('uploads/products/' ~ product.image) }}" alt="{{ product.name }}" class="detail-cover-img">
+        {% else %}
+            <div class="detail-cover-placeholder"><i class="fas fa-book-open"></i></div>
+        {% endif %}
+        {% if product.genre %}<span class="genre-pill" style="display:block;text-align:center;margin-top:.75rem;">{{ product.genre }}</span>{% endif %}
+    </div>
+
+    {# ── Centre: metadata ── #}
+    <div class="detail-meta">
+        <h1 class="detail-title">{{ product.name }}</h1>
+        {% if product.author %}<p class="detail-author">by {{ product.author }}</p>{% endif %}
+
+        {# ── Star rating summary ── #}
+        {% set avgRating = product.averageRating %}
+        {% set ratingCount = product.ratingCount %}
+        {% if ratingCount > 0 %}
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:1rem;">
+            <div style="display:flex;gap:2px;">
+                {% for i in 1..5 %}
+                    {% if avgRating >= i %}
+                        <span style="color:var(--accent);font-size:1.3rem;">★</span>
+                    {% elseif avgRating >= i - 0.5 %}
+                        <span style="color:var(--accent);font-size:1.3rem;opacity:.55;">★</span>
+                    {% else %}
+                        <span style="color:var(--border);font-size:1.3rem;">★</span>
+                    {% endif %}
+                {% endfor %}
+            </div>
+            <span style="font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:700;color:var(--text);">{{ avgRating }}</span>
+            <span style="font-size:.82rem;color:var(--muted);">/ 5 &nbsp;·&nbsp; {{ ratingCount }} review{{ ratingCount != 1 ? 's' : '' }}</span>
+        </div>
+        {% else %}
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:1rem;">
+            {% for i in 1..5 %}
+                <span style="color:var(--border);font-size:1.3rem;">★</span>
+            {% endfor %}
+            <span style="font-size:.82rem;color:var(--muted);">No reviews yet</span>
+        </div>
+        {% endif %}
+
+        <div class="detail-chips">
+            {% if product.pageCount %}<span class="d-chip">{{ product.pageCount }} pages</span>{% endif %}
+            {% if product.publishedYear %}<span class="d-chip">{{ product.publishedYear }}</span>{% endif %}
+            {% if product.isbn %}<span class="d-chip">ISBN {{ product.isbn }}</span>{% endif %}
+            {% if product.finishedReadsCount > 0 %}
+                <span class="d-chip d-chip--green">{{ product.finishedReadsCount }} readers finished</span>
+            {% endif %}
+        </div>
+
+        {% if product.description %}
+        <p class="detail-description">{{ product.description }}</p>
+        {% endif %}
+
+        {# Price + cart #}
+        <div class="detail-buy">
+            <span class="detail-price">${{ product.price }}</span>
+            {% if app.user is null or (app.user.isCustomer or app.user.isAdmin) %}
+                {% if product.stock > 0 %}
+                    <form method="post" action="{{ path('app_cart_add', {'id': product.id}) }}" class="inline-form">
+                        <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" class="page-input" style="width:64px;">
+                        <button type="submit" class="btn-buy">Add to Cart</button>
+                    </form>
+                    <span style="font-size:.78rem;color:var(--muted);">{{ product.stock }} in stock</span>
+                {% else %}
+                    <span class="sold-badge">Sold Out</span>
+                {% endif %}
+            {% else %}
+                <span style="font-size:.78rem;color:var(--muted);">{{ product.stock }} in stock</span>
+            {% endif %}
+        </div>
+
+        {# Admin actions #}
+        {% if app.user and (app.user.isAdmin or app.user.isSupplier) %}
+        <div style="margin-top:1rem;display:flex;gap:.5rem;flex-wrap:wrap;">
+            <a href="{{ path('app_product_edit', {'id': product.id}) }}" class="btn-small">Edit</a>
+            {{ include('product/_delete_form.html.twig') }}
+        </div>
+        {% endif %}
+    </div>
+
+    {# ── Right: reading tracker ── #}
+    <div class="detail-tracker">
+        <h3 class="tracker-title">Reading Tracker</h3>
+
+        {% if app.user and (app.user.isCustomer or app.user.isAdmin) %}
+            {% set mySession = null %}
+            {% for session in product.readingSessions %}
+                {% if session.reader.id == app.user.id %}
+                    {% set mySession = session %}
+                {% endif %}
+            {% endfor %}
+
+            {% if mySession %}
+                {% if mySession.finished %}
+                    <div class="tracker-done">
+                        <span style="font-size:1.5rem;">🎉</span>
+                        <strong>Finished!</strong>
+                    </div>
+                    {% if mySession.rating %}
+                        <div class="star-row">
+                            {% for i in 1..5 %}
+                                <span class="star{% if i <= mySession.rating %} star--lit{% endif %}">★</span>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p style="font-size:.8rem;color:var(--muted);margin:.5rem 0;">Rate this book:</p>
+                        <form method="post" action="{{ path('app_reading_rate', {id: product.id}) }}" class="inline-form">
+                            <select name="rating" class="rating-select">
+                                {% for r in 1..5 %}<option value="{{ r }}">{{ r }} ★</option>{% endfor %}
+                            </select>
+                            <button type="submit" class="btn-small">Rate</button>
+                        </form>
+                    {% endif %}
+                {% else %}
+                    <div class="tracker-progress-label">
+                        <span>Progress</span>
+                        <span>{{ mySession.completionPercent|round(1) }}%</span>
+                    </div>
+                    <div class="read-progress" style="height:8px;margin-bottom:.4rem;">
+                        <div class="read-bar" style="width:{{ mySession.completionPercent }}%"></div>
+                    </div>
+                    <span class="read-meta">{{ mySession.pagesRead }} / {{ product.pageCount ?? '?' }} pages</span>
+
+                    <form method="post" action="{{ path('app_reading_progress', {id: product.id}) }}" class="inline-form" style="margin-top:.75rem;">
+                        <input type="number" name="pages_read" value="{{ mySession.pagesRead }}"
+                               min="0" max="{{ product.pageCount ?? 9999 }}" class="page-input">
+                        <button type="submit" class="btn-small">Update</button>
+                    </form>
+                    <form method="post" action="{{ path('app_reading_finish', {id: product.id}) }}" style="margin-top:.5rem;">
+                        <button type="submit" class="btn-small btn-small--done" style="width:100%;">Finished ✓</button>
+                    </form>
+                {% endif %}
+            {% else %}
+                <p style="font-size:.83rem;color:var(--muted);margin-bottom:1rem;">Track your progress for this book.</p>
+                <a href="{{ path('app_reading_start', {id: product.id}) }}" class="btn-buy" style="display:block;text-align:center;text-decoration:none;">
+                    Start Reading
+                </a>
+            {% endif %}
+
+        {% else %}
+            {% if not app.user %}
+            <p style="font-size:.83rem;color:var(--muted);">
+                <a href="{{ path('app_login') }}" style="color:var(--accent);">Sign in</a> to track your reading.
+            </p>
+            {% endif %}
+        {% endif %}
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,118 @@
+﻿{% extends 'base.html.twig' %}
+
+{% block title %}All Books — BookNest{% endblock %}
+
+{% block body %}
+
+{# ── Catalogue banner ── #}
+<div style="
+    position: relative; overflow: hidden;
+    background:
+        radial-gradient(ellipse at 0% 50%, rgba(124,92,138,.10) 0%, transparent 55%),
+        radial-gradient(ellipse at 100% 30%, rgba(196,133,106,.10) 0%, transparent 55%),
+        linear-gradient(150deg, #f7f0ec 0%, #f2e8f0 100%);
+    border: 1px solid rgba(196,133,106,.22);
+    border-radius: 20px; padding: 36px 44px; margin-bottom: 36px;
+    box-shadow: 0 4px 24px rgba(124,92,138,.07);
+">
+    <div style="position:absolute;top:-40px;right:-40px;width:200px;height:200px;
+                background:radial-gradient(circle,rgba(124,92,138,.10),transparent 70%);
+                border-radius:50%;pointer-events:none;"></div>
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-3" style="position:relative;z-index:1;">
+        <div>
+            <div style="display:inline-flex;align-items:center;gap:6px;
+                        background:rgba(255,255,255,.7);backdrop-filter:blur(8px);
+                        border:1px solid rgba(124,92,138,.22);border-radius:20px;
+                        padding:4px 12px;font-size:.72rem;font-weight:700;letter-spacing:.08em;
+                        text-transform:uppercase;color:var(--primary-dark);margin-bottom:10px;">
+                <i class="fas fa-book-open" style="color:var(--accent);"></i> Catalogue
+            </div>
+            <h1 style="font-size:2rem;font-weight:700;margin-bottom:4px;
+                       background:linear-gradient(120deg,var(--text) 40%,var(--primary) 100%);
+                       -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;display:inline-block;">
+                Book Catalogue
+            </h1>
+            <p style="color:var(--muted);font-size:.93rem;margin:0;">
+                <strong style="color:var(--primary);">{{ products|length }}</strong>
+                book{{ products|length != 1 ? 's' : '' }} available to explore
+            </p>
+        </div>
+        {% if app.user and (app.user.isSupplier or app.user.isAdmin) %}
+            <a href="{{ path('app_product_new') }}" class="btn btn-accent" style="padding:10px 22px;">
+                <i class="fas fa-plus"></i> Add Book
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+{% if products|length > 0 %}
+    <div class="row g-3 books-animate">
+        {% for product in products %}
+        <div class="col-6 col-md-4 col-lg-3">
+            <div class="card card-hover book-card position-relative h-100">
+                {% if product.image %}
+                    <img src="{{ asset('uploads/products/' ~ product.image) }}"
+                         alt="{{ product.name }}" class="book-cover">
+                {% else %}
+                    <div class="book-cover-placeholder">
+                        <i class="fas fa-book"></i>
+                    </div>
+                {% endif %}
+
+                {% if not product.isInStock %}
+                    <div style="position:absolute;top:10px;right:10px;background:var(--danger);color:#fff;font-size:.65rem;font-weight:700;padding:3px 8px;border-radius:20px;z-index:2;text-transform:uppercase;letter-spacing:.04em;">
+                        Sold Out
+                    </div>
+                {% endif %}
+
+                <div class="book-info">
+                    <div class="book-title">{{ product.name }}</div>
+                    {% if product.author %}
+                        <div class="book-author">{{ product.author }}</div>
+                    {% endif %}
+                    {% if product.genre %}
+                        <span class="genre-pill">{{ product.genre }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="book-footer">
+                    <span class="book-price">${{ product.price }}</span>
+                    <div class="d-flex gap-1 align-items-center" style="position:relative;z-index:3;">
+                        {% if product.isInStock and (app.user is null or app.user.isCustomer or app.user.isAdmin) %}
+                            <form method="post" action="{{ path('app_cart_add', {'id': product.id}) }}">
+                                <input type="hidden" name="quantity" value="1">
+                                <button type="submit" class="btn btn-success btn-sm" title="Add to cart"
+                                        style="padding:5px 10px;border-radius:8px;">
+                                    <i class="fas fa-cart-plus"></i>
+                                </button>
+                            </form>
+                        {% endif %}
+                        {% if app.user and (app.user.isAdmin or app.user.isSupplier) %}
+                            <a href="{{ path('app_product_edit', {'id': product.id}) }}"
+                               class="btn btn-warning btn-sm" title="Edit"
+                               style="padding:5px 10px;border-radius:8px;">
+                                <i class="fas fa-pen"></i>
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+                <a href="{{ path('app_product_show', {'id': product.id}) }}" class="stretched-link"></a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card" style="text-align:center;padding:70px 20px;">
+        <i class="fas fa-book-open fa-4x mb-4" style="color:var(--border);"></i>
+        <h4 style="color:var(--muted);">No books yet</h4>
+        <p style="color:var(--muted);margin-bottom:24px;">Start building the catalogue.</p>
+        {% if app.user and (app.user.isSupplier or app.user.isAdmin) %}
+            <a href="{{ path('app_product_new') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Add First Book
+            </a>
+        {% endif %}
+    </div>
+{% endif %}
+
+{% endblock %}
+

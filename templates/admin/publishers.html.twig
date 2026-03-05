@@ -1,0 +1,71 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Publisher Accounts — BookNest{% endblock %}
+
+{% block body %}
+<nav class="breadcrumb-nav">
+    <a href="{{ path('app_home') }}">Home</a>
+    <span>/</span>
+    <span>Publisher Accounts</span>
+</nav>
+
+<div class="page-header d-flex align-items-center justify-content-between flex-wrap gap-3">
+    <div>
+        <h1><i class="fas fa-users" style="color:var(--accent);font-size:1.4rem;"></i> Publisher Accounts</h1>
+        <p>{{ publishers|length }} publisher account{{ publishers|length != 1 ? 's' : '' }} in the system</p>
+    </div>
+    <a href="{{ path('app_admin_create_publisher') }}" class="btn btn-accent">
+        <i class="fas fa-user-plus"></i> Create Publisher Account
+    </a>
+</div>
+
+{% for label, messages in app.flashes %}
+    {% for message in messages %}
+        <div style="padding:14px 18px;border-radius:10px;margin-bottom:16px;font-size:.94rem;
+            background:{% if label == 'success' %}#ecfdf5{% else %}#fef2f2{% endif %};
+            color:{% if label == 'success' %}#065f46{% else %}#991b1b{% endif %};">
+            {{ message }}
+        </div>
+    {% endfor %}
+{% endfor %}
+
+{% if publishers|length > 0 %}
+<div class="card" style="padding:0;overflow:hidden;">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th style="width:60px;">#</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th style="width:140px;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for publisher in publishers %}
+            <tr>
+                <td style="color:var(--muted);font-size:.8rem;">{{ publisher.id }}</td>
+                <td style="font-weight:600;">{{ publisher.fullName }}</td>
+                <td style="color:var(--muted);">{{ publisher.email }}</td>
+                <td>
+                    <div style="display:flex;gap:6px;">
+                        <a href="mailto:{{ publisher.email }}" class="btn-small" title="Send email">
+                            <i class="fas fa-envelope"></i>
+                        </a>
+                    </div>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card" style="text-align:center;padding:70px 20px;">
+    <i class="fas fa-users fa-4x mb-4" style="color:var(--border);"></i>
+    <h4 style="color:var(--muted);">No publisher accounts yet</h4>
+    <p style="color:var(--muted);margin-bottom:24px;">Create publisher accounts so they can log in and manage books.</p>
+    <a href="{{ path('app_admin_create_publisher') }}" class="btn btn-accent">
+        <i class="fas fa-user-plus"></i> Create First Publisher
+    </a>
+</div>
+{% endif %}
+{% endblock %}

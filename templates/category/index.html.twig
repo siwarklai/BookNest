@@ -1,0 +1,78 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Categories - Inventory Management{% endblock %}
+
+{% block body %}
+<div class="container my-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h2">
+                    <i class="fas fa-tags me-2 text-success"></i>Product Categories
+                </h1>
+                <a href="{{ path('app_category_new') }}" class="btn btn-success">
+                    <i class="fas fa-plus me-2"></i>Add New Category
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-list me-2"></i>Category List
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if categories|length > 0 %}
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th><i class="fas fa-hashtag me-2"></i>ID</th>
+                                        <th><i class="fas fa-tag me-2"></i>Name</th>
+                                        <th class="text-center"><i class="fas fa-cogs me-2"></i>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                {% for category in categories %}
+                                    <tr>
+                                        <td class="fw-bold text-success">#{{ category.id }}</td>
+                                        <td>{{ category.name }}</td>
+                                        <td class="text-center">
+                                            <div class="btn-group" role="group">
+                                                <a href="{{ path('app_category_show', {'id': category.id}) }}"
+                                                   class="btn btn-sm btn-outline-info" title="View Details">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                                <a href="{{ path('app_category_edit', {'id': category.id}) }}"
+                                                   class="btn btn-sm btn-outline-warning" title="Edit">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <div class="mb-3">
+                                <i class="fas fa-tags fa-4x text-muted"></i>
+                            </div>
+                            <h4 class="text-muted">No Categories Found</h4>
+                            <p class="text-muted mb-3">Start by creating your first product category.</p>
+                            <a href="{{ path('app_category_new') }}" class="btn btn-success">
+                                <i class="fas fa-plus me-2"></i>Add First Category
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

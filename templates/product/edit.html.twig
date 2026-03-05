@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edit {{ product.name }} — BookNest{% endblock %}
+
+{% block body %}
+<nav class="breadcrumb-nav">
+    <a href="{{ path('app_home') }}">Home</a>
+    <span>/</span>
+    <a href="{{ path('app_product_index') }}">Books</a>
+    <span>/</span>
+    <a href="{{ path('app_product_show', {'id': product.id}) }}">{{ product.name }}</a>
+    <span>/</span>
+    <span>Edit</span>
+</nav>
+
+<div style="max-width:780px;margin:0 auto;padding:32px 16px;">
+    <div style="background:var(--surface);border-radius:16px;box-shadow:0 2px 16px rgba(0,0,0,.07);padding:36px 40px;">
+        <div class="page-header" style="margin-bottom:28px;">
+            <h1><i class="fas fa-edit" style="color:var(--accent);font-size:1.3rem;"></i> Edit: {{ product.name }}</h1>
+        </div>
+
+        {{ include('product/_form.html.twig', {'button_label': 'Update Book'}) }}
+
+        <div style="margin-top:24px;padding-top:20px;border-top:1px solid var(--surface2);display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+            <a href="{{ path('app_product_show', {'id': product.id}) }}" class="btn btn-ghost">← View Book</a>
+            <a href="{{ path('app_product_index') }}" class="btn btn-ghost">All Books</a>
+            <span style="flex:1;"></span>
+            {{ include('product/_delete_form.html.twig') }}
+        </div>
+    </div>
+</div>
+{% endblock %}

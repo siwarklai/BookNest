@@ -1,0 +1,96 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Order #{{ commande.id }} — BookNest{% endblock %}
+
+{% block body %}
+<nav class="breadcrumb-nav">
+    <a href="{{ path('app_home') }}">Home</a>
+    <span class="bc-sep">›</span>
+    <a href="{{ path('app_commande_index') }}">Orders</a>
+    <span class="bc-sep">›</span>
+    <span>Order #{{ commande.id }}</span>
+</nav>
+
+<div style="max-width:780px;">
+
+    {# ── Header ── #}
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:24px;">
+        <h1 style="font-size:1.5rem;margin:0;color:var(--text);"><i class="fas fa-receipt" style="color:var(--accent);"></i> Order #{{ commande.id }}</h1>
+        {% if commande.status == 'completed' %}
+            <span class="status-badge status-badge--completed">✓ Completed</span>
+        {% elseif commande.status == 'pending' %}
+            <span class="status-badge status-badge--pending">⏳ Pending</span>
+        {% else %}
+            <span class="status-badge status-badge--cancelled">✕ Cancelled</span>
+        {% endif %}
+    </div>
+
+    {# ── Info grid ── #}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;">
+        <div class="card" style="padding:20px 24px;">
+            <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:10px;">Customer</div>
+            <table class="detail-table">
+                <tr><th>Name</th><td>{{ commande.customerName }}</td></tr>
+                <tr><th>Email</th><td>{{ commande.customerEmail ?? '—' }}</td></tr>
+                <tr><th>Date</th><td>{{ commande.createdAt|date('M j, Y \\a\\t g:i A') }}</td></tr>
+            </table>
+        </div>
+        <div class="card" style="padding:20px 24px;">
+            <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:10px;">Summary</div>
+            <table class="detail-table">
+                <tr><th>Items</th><td>{{ commande.commandeItems|length }}</td></tr>
+                <tr><th>Total</th><td style="font-weight:700;color:var(--primary);font-size:1.05rem;">${{ commande.totalAmount|number_format(2) }}</td></tr>
+            </table>
+        </div>
+    </div>
+
+    {# ── Items table ── #}
+    <div class="card" style="padding:0;overflow:hidden;margin-bottom:20px;">
+        <div style="padding:16px 20px;border-bottom:1px solid var(--border);font-weight:600;color:var(--text);">Books Purchased</div>
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Book</th>
+                    <th style="width:120px;">Unit Price</th>
+                    <th style="width:80px;">Qty</th>
+                    <th style="width:120px;">Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for item in commande.commandeItems %}
+                <tr>
+                    <td>
+                        <div style="display:flex;align-items:center;gap:12px;">
+                            {% if item.product.image %}
+                                <img src="{{ asset('uploads/products/' ~ item.product.image) }}"
+                                     alt="{{ item.product.name }}"
+                                     style="width:40px;height:55px;object-fit:cover;border-radius:4px;">
+                            {% else %}
+                                <div style="width:40px;height:55px;background:var(--surface2);border-radius:4px;display:flex;align-items:center;justify-content:center;color:var(--muted);">
+                                    <i class="fas fa-book"></i>
+                                </div>
+                            {% endif %}
+                            <div>
+                                <div style="font-weight:600;">{{ item.product.name }}</div>
+                                {% if item.product.author %}<div style="font-size:.78rem;color:var(--muted);">{{ item.product.author }}</div>{% endif %}
+                            </div>
+                        </div>
+                    </td>
+                    <td>${{ item.unitPrice|number_format(2) }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td style="font-weight:600;">${{ item.subtotal|number_format(2) }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr style="background:var(--surface2);">
+                    <td colspan="3" style="text-align:right;font-weight:700;padding:13px 16px;">Total</td>
+                    <td style="font-weight:700;color:var(--primary);font-size:1.05rem;padding:13px 16px;">${{ commande.totalAmount|number_format(2) }}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <a href="{{ path('app_commande_index') }}" class="btn btn-ghost">← Back to Orders</a>
+</div>
+{% endblock %}

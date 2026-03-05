@@ -1,0 +1,105 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Checkout - Create Order{% endblock %}
+
+{% block body %}
+<div class="container my-4">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ path('app_home') }}">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a href="{{ path('app_cart_show') }}">Cart</a></li>
+                    <li class="breadcrumb-item active">Checkout</li>
+                </ol>
+            </nav>
+
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h1 class="card-title h3 mb-0">
+                        <i class="fas fa-credit-card me-2"></i>Checkout - Create Order
+                    </h1>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            {{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': true}}) }}
+
+                        {# ── Form-level error banner ── #}
+                        {% if form.vars.errors|length > 0 or form.customerName.vars.errors|length > 0 or form.customerEmail.vars.errors|length > 0 %}
+                        <div style="display:flex;gap:.6rem;align-items:flex-start;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:10px;padding:.8rem 1rem;margin-bottom:1rem;font-size:.875rem;">
+                            <i class="fas fa-exclamation-circle" style="margin-top:2px;flex-shrink:0;"></i>
+                            <div>
+                                <strong>Please fix the errors below before placing your order.</strong>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                                <div class="mb-3">
+                            {{ form_label(form.customerName, null, {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                            {{ form_widget(form.customerName, {'attr': {'class': 'form-control' ~ (form.customerName.vars.errors|length > 0 ? ' is-invalid' : ''), 'required': true}}) }}
+                            {% if form.customerName.vars.errors|length > 0 %}
+                                <div class="invalid-feedback d-block" style="font-size:.8rem;color:#dc3545;">
+                                    {% for e in form.customerName.vars.errors %}<div><i class="fas fa-circle-exclamation" style="font-size:.75rem;"></i> {{ e.message }}</div>{% endfor %}
+                                </div>
+                            {% endif %}
+                                </div>
+
+                                <div class="mb-3">
+                            {{ form_label(form.customerEmail, null, {'label_attr': {'class': 'form-label fw-bold'}}) }}
+                            {{ form_widget(form.customerEmail, {'attr': {'class': 'form-control' ~ (form.customerEmail.vars.errors|length > 0 ? ' is-invalid' : '')}}) }}
+                            {% if form.customerEmail.vars.errors|length > 0 %}
+                                <div class="invalid-feedback d-block" style="font-size:.8rem;color:#dc3545;">
+                                    {% for e in form.customerEmail.vars.errors %}<div><i class="fas fa-circle-exclamation" style="font-size:.75rem;"></i> {{ e.message }}</div>{% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">Optional — for order confirmation</div>
+                                </div>
+
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    <strong>Note:</strong> By placing this order, the stock quantities will be automatically updated for all products in your cart.
+                                </div>
+
+                                <div class="d-flex gap-2">
+                                    <button type="submit" class="btn btn-success btn-lg">
+                                        <i class="fas fa-check me-2"></i>Place Order
+                                    </button>
+                                    <a href="{{ path('app_cart_show') }}" class="btn btn-outline-secondary btn-lg">
+                                        <i class="fas fa-arrow-left me-2"></i>Back to Cart
+                                    </a>
+                                </div>
+                            {{ form_end(form) }}
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card">
+                                <div class="card-header bg-light">
+                                    <h5 class="card-title mb-0">
+                                        <i class="fas fa-receipt me-2"></i>Order Preview
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <p class="text-muted mb-3">Review your cart items before placing the order.</p>
+                                    <div class="d-grid">
+                                        <a href="{{ path('app_cart_show') }}" class="btn btn-outline-primary">
+                                            <i class="fas fa-shopping-cart me-2"></i>Review Cart
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card mt-3">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-shield-alt fa-3x text-success mb-2"></i>
+                                    <h6 class="text-success">Secure Checkout</h6>
+                                    <p class="text-muted mb-0 small">Your order is processed securely</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

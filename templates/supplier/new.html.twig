@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Add Publisher — BookNest{% endblock %}
+
+{% block body %}
+<nav class="breadcrumb-nav">
+    <a href="{{ path('app_home') }}">Home</a>
+    <span class="bc-sep">›</span>
+    <a href="{{ path('app_supplier_index') }}">Publishers</a>
+    <span class="bc-sep">›</span>
+    <span>Add New</span>
+</nav>
+
+<div style="max-width:600px;">
+    <h1 style="font-size:1.6rem;margin-bottom:24px;color:var(--text);">
+        <i class="fas fa-plus" style="color:var(--accent);"></i> Add Publisher
+    </h1>
+    <div class="card" style="padding:32px;">
+        {{ include('supplier/_form.html.twig') }}
+    </div>
+    <div style="margin-top:14px;">
+        <a href="{{ path('app_supplier_index') }}" class="btn btn-ghost">← Back to Publishers</a>
+    </div>
+</div>
+{% endblock %}

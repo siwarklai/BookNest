@@ -1,0 +1,51 @@
+{{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': true}}) }}
+
+    {# ── Global error banner ── #}
+    {% set formHasErrors = false %}
+    {% for child in form.children %}
+        {% if child.vars.errors|length > 0 %}{% set formHasErrors = true %}{% endif %}
+    {% endfor %}
+    {% if formHasErrors %}
+    <div style="display:flex;gap:.6rem;align-items:flex-start;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:10px;padding:.8rem 1rem;margin-bottom:1.1rem;font-size:.875rem;">
+        <i class="fas fa-exclamation-circle" style="margin-top:2px;flex-shrink:0;"></i>
+        <div>
+            <strong>Please fix the following errors:</strong>
+            <ul style="margin:.3rem 0 0;padding-left:1.2rem;">
+                {% for child in form.children %}
+                    {% for error in child.vars.errors %}
+                        <li>{{ error.message }}</li>
+                    {% endfor %}
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="row">
+        {% for child in form.children %}
+            {% if child.vars.name != '_token' %}
+                {% set hasError = child.vars.errors|length > 0 %}
+                <div class="col-md-6 mb-3">
+                    <label class="form-label fw-bold">{{ form_label(child) }}</label>
+                    {{ form_widget(child, {'attr': {'class': 'form-control' ~ (hasError ? ' is-invalid' : '')}}) }}
+                    <div class="form-text text-muted">{{ form_help(child) }}</div>
+                    {% if hasError %}
+                        <div style="color:#dc3545;font-size:.8rem;margin-top:.25rem;">
+                            {% for error in child.vars.errors %}
+                                <div><i class="fas fa-circle-exclamation" style="font-size:.75rem;"></i> {{ error.message }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+
+    <div class="row mt-3">
+        <div class="col-12">
+            <button type="submit" class="btn btn-success btn-lg">
+                <i class="fas fa-save me-2"></i>{{ button_label|default('Save Category') }}
+            </button>
+        </div>
+    </div>
+{{ form_end(form) }}

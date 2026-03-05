@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edit {{ supplier.name }} — BookNest{% endblock %}
+
+{% block body %}
+<nav class="breadcrumb-nav">
+    <a href="{{ path('app_home') }}">Home</a>
+    <span class="bc-sep">›</span>
+    <a href="{{ path('app_supplier_index') }}">Publishers</a>
+    <span class="bc-sep">›</span>
+    <a href="{{ path('app_supplier_show', {'id': supplier.id}) }}">{{ supplier.name }}</a>
+    <span class="bc-sep">›</span>
+    <span>Edit</span>
+</nav>
+
+<div style="max-width:600px;">
+    <h1 style="font-size:1.6rem;margin-bottom:24px;color:var(--text);">
+        <i class="fas fa-pen" style="color:var(--accent);"></i> Edit: {{ supplier.name }}
+    </h1>
+    <div class="card" style="padding:32px;">
+        {{ include('supplier/_form.html.twig', {'button_label': 'Save Changes'}) }}
+    </div>
+    <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <a href="{{ path('app_supplier_show', {'id': supplier.id}) }}" class="btn btn-ghost">← Back</a>
+        {{ include('supplier/_delete_form.html.twig') }}
+    </div>
+</div>
+{% endblock %}

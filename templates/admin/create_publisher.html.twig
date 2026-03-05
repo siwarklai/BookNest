@@ -1,0 +1,72 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Create Publisher Account — BookNest{% endblock %}
+
+{% block body %}
+<nav class="breadcrumb-nav">
+    <a href="{{ path('app_home') }}">Home</a>
+    <span>/</span>
+    <a href="{{ path('app_supplier_index') }}">Publishers</a>
+    <span>/</span>
+    <span>Create Publisher Account</span>
+</nav>
+
+<div style="max-width:520px;margin:0 auto;padding:32px 16px;">
+
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ label == 'success' ? 'success' : 'danger' }}" style="margin-bottom:20px;padding:14px 18px;border-radius:10px;font-size:.94rem;">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    <div style="background:var(--surface);border-radius:16px;box-shadow:0 2px 16px rgba(0,0,0,.07);padding:40px 36px;">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+            <i class="fas fa-user-plus" style="font-size:1.5rem;color:var(--accent);"></i>
+            <h1 style="font-size:1.35rem;font-weight:700;color:var(--text);margin:0;">Create Publisher Account</h1>
+        </div>
+        <p style="color:var(--muted);font-size:.9rem;margin-bottom:28px;">This account will have publisher-level access to manage books.</p>
+
+        {{ form_start(registrationForm, {'attr': {'novalidate': 'novalidate'}}) }}
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px;">
+            <div>
+                <label style="font-size:.85rem;font-weight:600;color:var(--text);display:block;margin-bottom:6px;">First Name</label>
+                {{ form_widget(registrationForm.firstName, {'attr': {'class': 'auth-input', 'placeholder': 'First name'}}) }}
+                {{ form_errors(registrationForm.firstName) }}
+            </div>
+            <div>
+                <label style="font-size:.85rem;font-weight:600;color:var(--text);display:block;margin-bottom:6px;">Last Name</label>
+                {{ form_widget(registrationForm.lastName, {'attr': {'class': 'auth-input', 'placeholder': 'Last name'}}) }}
+                {{ form_errors(registrationForm.lastName) }}
+            </div>
+        </div>
+
+        <div style="margin-bottom:18px;">
+            <label style="font-size:.85rem;font-weight:600;color:var(--text);display:block;margin-bottom:6px;">Email Address</label>
+            {{ form_widget(registrationForm.email, {'attr': {'class': 'auth-input', 'placeholder': 'publisher@example.com'}}) }}
+            {{ form_errors(registrationForm.email) }}
+        </div>
+
+        <div style="margin-bottom:18px;">
+            <label style="font-size:.85rem;font-weight:600;color:var(--text);display:block;margin-bottom:6px;">Password</label>
+            {{ form_widget(registrationForm.plainPassword.first, {'attr': {'class': 'auth-input', 'placeholder': 'Set a password'}}) }}
+            {{ form_errors(registrationForm.plainPassword.first) }}
+        </div>
+
+        <div style="margin-bottom:28px;">
+            <label style="font-size:.85rem;font-weight:600;color:var(--text);display:block;margin-bottom:6px;">Confirm Password</label>
+            {{ form_widget(registrationForm.plainPassword.second, {'attr': {'class': 'auth-input', 'placeholder': 'Confirm password'}}) }}
+            {{ form_errors(registrationForm.plainPassword.second) }}
+        </div>
+
+        <div style="display:flex;gap:12px;align-items:center;">
+            {{ form_widget(registrationForm.submit, {'attr': {'class': 'auth-submit', 'style': 'flex:1;'}}) }}
+            <a href="{{ path('app_supplier_index') }}" class="btn btn-ghost">Cancel</a>
+        </div>
+
+        {{ form_end(registrationForm) }}
+    </div>
+</div>
+{% endblock %}

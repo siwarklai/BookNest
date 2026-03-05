@@ -1,0 +1,237 @@
+﻿{% extends 'base.html.twig' %}
+
+{% block title %}BookNest — Discover Your Next Read{% endblock %}
+
+{% block stylesheets %}
+{{ parent() }}
+<style>
+/* ── Hero ── */
+.hero-wrap {
+    position: relative; overflow: hidden;
+    border-radius: 24px;
+    padding: 58px 52px 50px;
+    margin-bottom: 52px;
+    background:
+        radial-gradient(ellipse at 0% 0%,   rgba(124,92,138,.13) 0%, transparent 55%),
+        radial-gradient(ellipse at 100% 100%, rgba(196,133,106,.13) 0%, transparent 55%),
+        linear-gradient(150deg, #fdf9f6 0%, #f7eeea 55%, #f3e8f0 100%);
+    border: 1px solid rgba(196,133,106,.25);
+    box-shadow: 0 8px 40px rgba(124,92,138,.08);
+}
+/* Animated orbs */
+.hero-orb {
+    position: absolute; border-radius: 50%; pointer-events: none;
+    animation: floatBob 7s ease-in-out infinite;
+}
+.hero-orb--1 {
+    width: 320px; height: 320px; top: -80px; right: -80px;
+    background: radial-gradient(circle, rgba(124,92,138,.12), transparent 70%);
+    animation-delay: 0s;
+}
+.hero-orb--2 {
+    width: 220px; height: 220px; bottom: -60px; left: 5%;
+    background: radial-gradient(circle, rgba(196,133,106,.11), transparent 70%);
+    animation-delay: 2s;
+}
+.hero-orb--3 {
+    width: 130px; height: 130px; top: 35%; right: 18%;
+    background: radial-gradient(circle, rgba(160,123,196,.09), transparent 70%);
+    animation-delay: 4s;
+}
+/* Floating book icon */
+.hero-float-icon {
+    font-size: 5rem; line-height: 1;
+    animation: floatBob 5s ease-in-out infinite;
+    filter: drop-shadow(0 8px 18px rgba(124,92,138,.22));
+    user-select: none;
+}
+/* Eyebrow badge */
+.hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: linear-gradient(135deg, var(--surface2), rgba(196,133,106,.15));
+    color: var(--primary-dark);
+    font-size: .74rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase;
+    padding: 5px 14px; border-radius: 20px;
+    border: 1px solid rgba(124,92,138,.22);
+    margin-bottom: 16px;
+    box-shadow: 0 2px 8px rgba(124,92,138,.10);
+}
+/* Gradient headline */
+.hero-title {
+    font-size: 2.8rem; font-weight: 700; line-height: 1.12; margin-bottom: 16px;
+    color: var(--text);
+}
+.hero-title--accent {
+    background: linear-gradient(110deg, var(--primary) 0%, var(--accent) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.hero-sub { color: var(--muted); font-size: 1rem; line-height: 1.68; max-width: 460px; }
+/* CTA buttons */
+.btn-hero-primary {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%) !important;
+    padding: 11px 26px !important; font-size: .92rem !important;
+    box-shadow: 0 6px 20px rgba(94,62,109,.30);
+    transition: all .25s ease !important;
+}
+.btn-hero-primary:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 10px 28px rgba(94,62,109,.40) !important;
+}
+/* Stat chips in hero */
+.hero-stat {
+    background: rgba(255,255,255,.7); backdrop-filter: blur(10px);
+    border: 1px solid rgba(228,217,222,.7);
+    border-radius: 16px; padding: 18px 24px; text-align: center;
+    box-shadow: 0 4px 16px rgba(28,16,24,.07);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+.hero-stat:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(124,92,138,.14); }
+.hero-stat-value { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; color: var(--primary); line-height: 1; }
+.hero-stat-label { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-top: 4px; }
+/* Feature strip */
+.hero-features {
+    display: flex; gap: 10px; flex-wrap: wrap; margin-top: 28px; padding-top: 24px;
+    border-top: 1px solid rgba(228,217,222,.55);
+}
+.hero-feat {
+    display: flex; align-items: center; gap: 8px;
+    font-size: .8rem; font-weight: 600; color: var(--body);
+    background: rgba(255,255,255,.65); backdrop-filter: blur(8px);
+    border: 1px solid rgba(228,217,222,.6);
+    padding: 7px 14px; border-radius: 20px;
+}
+.hero-feat i { color: var(--accent); }
+</style>
+{% endblock %}
+
+{% block body %}
+
+{# ─── Hero ─── #}
+<div class="hero-wrap">
+    <div class="hero-orb hero-orb--1"></div>
+    <div class="hero-orb hero-orb--2"></div>
+    <div class="hero-orb hero-orb--3"></div>
+
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-4">
+        <div style="max-width:520px; position:relative; z-index:1; animation: fadeInUp .5s ease both;">
+            <div class="hero-eyebrow">
+                <i class="fas fa-sparkles" style="color:var(--accent);"></i> AI-Powered Bookstore
+            </div>
+            <h1 class="hero-title">
+                Your next great read<br>
+                <span class="hero-title--accent">is waiting for you.</span>
+            </h1>
+            <p class="hero-sub">
+                Browse thousands of books, track your reading progress, and get smart
+                recommendations that improve with every page you turn.
+            </p>
+            <div class="d-flex gap-3 flex-wrap mt-4">
+                <a href="{{ path('app_product_index') }}" class="btn btn-primary btn-hero-primary">
+                    <i class="fas fa-book"></i> Browse Books
+                </a>
+                {% if app.user %}
+                    <a href="{{ path('app_reading_stats') }}" class="btn btn-ghost" style="padding:11px 22px;">
+                        <i class="fas fa-bookmark"></i> My Shelf
+                    </a>
+                {% else %}
+                    <a href="{{ path('app_register') }}" class="btn btn-ghost" style="padding:11px 22px;">
+                        <i class="fas fa-user-plus"></i> Join Free
+                    </a>
+                {% endif %}
+            </div>
+
+            {# Feature strip #}
+            <div class="hero-features">
+                <div class="hero-feat"><i class="fas fa-book-open"></i> Thousands of titles</div>
+                <div class="hero-feat"><i class="fas fa-robot"></i> AI recommendations</div>
+                <div class="hero-feat"><i class="fas fa-bookmark"></i> Reading tracker</div>
+                <div class="hero-feat"><i class="fas fa-star"></i> Ratings & reviews</div>
+            </div>
+        </div>
+
+        <div style="position:relative; z-index:1; animation: fadeInUp .5s .15s ease both;">
+            {% if app.user %}
+            <div class="d-flex flex-column gap-3">
+                <div class="hero-stat">
+                    <div class="hero-stat-value">{{ app.user.readingSessions|length }}</div>
+                    <div class="hero-stat-label">Books on Shelf</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="hero-stat-value">{{ app.user.finishedBooks|length }}</div>
+                    <div class="hero-stat-label">Books Finished</div>
+                </div>
+                <div style="text-align:center;" class="hero-float-icon">📚</div>
+            </div>
+            {% else %}
+            <div class="d-flex flex-column align-items-center gap-3">
+                <div class="hero-float-icon">📚</div>
+                <div class="hero-stat" style="width:190px;">
+                    <div class="hero-stat-value" style="color:var(--accent);">∞</div>
+                    <div class="hero-stat-label">Books to Discover</div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{# ─── Recommendations ─── #}
+<div class="mb-3 d-flex align-items-center justify-content-between">
+    <h2 class="section-title" style="flex:1;margin-bottom:0;">
+        <i class="fas fa-{{ app.user ? 'robot' : 'fire' }}" style="color:var(--primary);"></i>
+        {{ app.user ? 'Recommended For You' : 'Popular Right Now' }}
+    </h2>
+    {% if app.user %}
+        <a href="{{ path('app_reading_stats') }}" class="btn btn-ghost btn-sm ms-3" style="white-space:nowrap;">View My Shelf</a>
+    {% endif %}
+</div>
+
+{% if recommendations is empty %}
+    <div class="card" style="text-align:center;padding:60px 20px;">
+        <i class="fas fa-book-open fa-3x mb-3" style="color:var(--border);"></i>
+        <h5 style="color:var(--muted);">No books in the catalogue yet.</h5>
+        {% if app.user and (app.user.isAdmin or app.user.isSupplier) %}
+            <a href="{{ path('app_product_new') }}" class="btn btn-primary mt-3">Add the first book</a>
+        {% endif %}
+    </div>
+{% else %}
+    <div class="row g-3 books-animate">
+        {% for book in recommendations %}
+        <div class="col-6 col-md-4 col-lg-3">
+            <div class="card card-hover book-card position-relative h-100">
+                {% if app.user %}
+                    <div class="ai-badge"><i class="fas fa-magic"></i> Pick</div>
+                {% endif %}
+                {% if book.image %}
+                    <img src="{{ asset('uploads/products/' ~ book.image) }}"
+                         alt="{{ book.name }}" class="book-cover">
+                {% else %}
+                    <div class="book-cover-placeholder"><i class="fas fa-book"></i></div>
+                {% endif %}
+                <div class="book-info">
+                    <div class="book-title">{{ book.name }}</div>
+                    {% if book.author %}<div class="book-author">{{ book.author }}</div>{% endif %}
+                    {% if book.genre %}<span class="genre-pill">{{ book.genre }}</span>{% endif %}
+                </div>
+                <div class="book-footer">
+                    <span class="book-price">${{ book.price }}</span>
+                    {% if book.finishedReadsCount > 0 %}
+                        <small style="color:var(--muted);font-size:.75rem;">
+                            <i class="fas fa-check-circle" style="color:var(--success);"></i> {{ book.finishedReadsCount }}
+                        </small>
+                    {% endif %}
+                </div>
+                <a href="{{ path('app_product_show', {id: book.id}) }}" class="stretched-link"></a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    <div class="text-center mt-4">
+        <a href="{{ path('app_product_index') }}" class="btn btn-ghost">
+            <i class="fas fa-th"></i> View All Books
+        </a>
+    </div>
+{% endif %}
+
+{% endblock %}
+

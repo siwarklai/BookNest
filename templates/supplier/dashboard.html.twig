@@ -1,0 +1,387 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}My Dashboard — BookNest{% endblock %}
+
+{% block body %}
+
+<style>
+    /* ── (reuse identical panel/chart styles from admin dashboard) ── */
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    .kpi-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1.25rem 1.4rem;
+        box-shadow: var(--shadow-sm);
+        display: flex; flex-direction: column; gap: .3rem;
+    }
+    .kpi-card-icon {
+        width: 38px; height: 38px; border-radius: 10px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1rem; margin-bottom: .4rem;
+    }
+    .kpi-card-icon--revenue  { background: rgba(124,92,138,.12); color: var(--primary); }
+    .kpi-card-icon--orders   { background: rgba(196,133,106,.12); color: var(--accent); }
+    .kpi-card-icon--avg      { background: rgba(74,222,128,.12);  color: #16a34a; }
+    .kpi-card-icon--books    { background: rgba(99,102,241,.12);  color: #4f46e5; }
+    .kpi-card-label  { font-size: .75rem; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+    .kpi-card-value  { font-size: 1.7rem; font-weight: 800; color: var(--text); line-height: 1.1; font-family: 'Playfair Display', serif; }
+    .kpi-card-sub    { font-size: .75rem; color: var(--muted); margin-top: .1rem; }
+    .kpi-change      { display: inline-flex; align-items: center; gap: 3px; font-size: .75rem; font-weight: 700; padding: 2px 7px; border-radius: 20px; }
+    .kpi-change--up  { background: #dcfce7; color: #16a34a; }
+    .kpi-change--dn  { background: #fef2f2; color: #dc2626; }
+    .kpi-change--neu { background: var(--surface2); color: var(--muted); }
+
+    .dash-grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+    @media (max-width: 900px) { .dash-grid-2 { grid-template-columns: 1fr; } }
+
+    .dash-panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-sm);
+        overflow: hidden;
+    }
+    .dash-panel-head {
+        padding: .9rem 1.25rem;
+        border-bottom: 1px solid var(--border);
+        display: flex; align-items: center; justify-content: space-between;
+    }
+    .dash-panel-title {
+        font-family: 'Playfair Display', serif;
+        font-size: .95rem; font-weight: 700; color: var(--text);
+        display: flex; align-items: center; gap: .5rem;
+    }
+    .dash-panel-title i { color: var(--primary); }
+    .dash-panel-body { padding: 1.1rem 1.25rem; }
+
+    .bar-chart {
+        display: flex; align-items: flex-end; gap: .75rem;
+        height: 200px; padding-bottom: 0;
+    }
+    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 5px; }
+    .bar-fill { width: 100%; background: var(--primary); border-radius: 5px 5px 0 0; flex-shrink: 0; opacity: .85; transition: opacity var(--transition); }
+    .bar-fill:hover { opacity: 1; }
+    .bar-fill--current { background: var(--accent); opacity: 1; }
+    .bar-label { font-size: .72rem; color: var(--muted); text-align: center; white-space: nowrap; }
+    .bar-val   { font-size: .72rem; color: var(--primary); font-weight: 700; }
+
+    .dash-table { width: 100%; border-collapse: collapse; font-size: .83rem; }
+    .dash-table th { text-align: left; padding: .5rem .75rem; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); border-bottom: 1px solid var(--border); }
+    .dash-table td { padding: .6rem .75rem; border-bottom: 1px solid var(--border); color: var(--text); }
+    .dash-table tr:last-child td { border-bottom: none; }
+    .dash-table tr:hover td { background: var(--surface2); }
+    .book-thumb-sm { width: 30px; height: 40px; object-fit: cover; border-radius: 4px; vertical-align: middle; margin-right: 6px; }
+    .book-name-link { color: var(--text); text-decoration: none; font-weight: 600; }
+    .book-name-link:hover { color: var(--primary); }
+    .rank-badge { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--surface2); color: var(--muted); font-size: .72rem; font-weight: 700; }
+    .rank-badge--gold   { background: #fef9c3; color: #854d0e; }
+    .rank-badge--silver { background: #f1f5f9; color: #475569; }
+    .rank-badge--bronze { background: #fef3e2; color: #92400e; }
+
+    .star-mini { color: #fbbf24; font-size: .8rem; }
+    .star-mini--empty { color: var(--border); }
+
+    .genre-list { display: flex; flex-direction: column; gap: .6rem; }
+    .genre-row   { display: grid; grid-template-columns: 110px 1fr 36px; align-items: center; gap: .6rem; }
+    .genre-name  { font-size: .78rem; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .genre-track { height: 7px; background: var(--surface2); border-radius: 4px; overflow: hidden; }
+    .genre-bar   { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); border-radius: 4px; }
+    .genre-cnt   { font-size: .73rem; font-weight: 700; color: var(--muted); text-align: right; }
+
+    .alert-row { display: flex; align-items: center; justify-content: space-between; padding: .55rem .75rem; border-radius: 8px; margin-bottom: .4rem; }
+    .alert-row:last-child { margin-bottom: 0; }
+    .alert-row--warn  { background: #fffbeb; border: 1px solid #fde68a; }
+    .alert-row--crit  { background: #fef2f2; border: 1px solid #fecaca; }
+    .stock-badge { display: inline-block; padding: 2px 9px; border-radius: 20px; font-size: .72rem; font-weight: 700; }
+    .stock-badge--low  { background: #fde68a; color: #78350f; }
+    .stock-badge--crit { background: #fecaca; color: #7f1d1d; }
+
+    /* Publisher-specific: share banner */
+    .share-banner {
+        display: flex; align-items: center; gap: .75rem;
+        background: linear-gradient(135deg, rgba(124,92,138,.08), rgba(196,133,106,.08));
+        border: 1px solid rgba(124,92,138,.20);
+        border-radius: 12px; padding: .65rem 1.1rem;
+        font-size: .82rem; color: var(--body);
+        margin-bottom: 1.5rem;
+    }
+    .share-banner i { color: var(--primary); font-size: 1rem; }
+    .share-banner strong { color: var(--primary-dark); }
+</style>
+
+{# ── Page header ── #}
+<div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+    <div>
+        <h1 class="page-title">My Dashboard</h1>
+        <p class="page-subtitle">{{ currentMonth }} — your books' performance</p>
+    </div>
+    <a href="{{ path('app_commande_index') }}" class="btn btn-primary">
+        <i class="fas fa-receipt"></i> My Book Orders
+    </a>
+</div>
+
+{# ── Revenue share note ── #}
+<div class="share-banner">
+    <i class="fas fa-circle-info"></i>
+    <span>Revenue figures show your <strong>30% publisher share</strong> from total book sales.</span>
+</div>
+
+{# ── KPI chips row ── #}
+<div class="kpi-grid">
+
+    <div class="kpi-card">
+        <div class="kpi-card-icon kpi-card-icon--revenue"><i class="fas fa-dollar-sign"></i></div>
+        <span class="kpi-card-label">My Revenue This Month</span>
+        <span class="kpi-card-value">${{ revenueThisMonth|number_format(2, '.', ',') }}</span>
+        <div class="kpi-card-sub">
+            {% if revenueChange is not null %}
+                <span class="kpi-change {{ revenueChange >= 0 ? 'kpi-change--up' : 'kpi-change--dn' }}">
+                    <i class="fas fa-arrow-{{ revenueChange >= 0 ? 'up' : 'down' }}"></i>
+                    {{ revenueChange|abs }}% vs last month
+                </span>
+            {% else %}
+                <span class="kpi-change kpi-change--neu">First month</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-card-icon kpi-card-icon--orders"><i class="fas fa-shopping-bag"></i></div>
+        <span class="kpi-card-label">Orders This Month</span>
+        <span class="kpi-card-value">{{ ordersThisMonth }}</span>
+        <div class="kpi-card-sub">
+            {% if ordersChange is not null %}
+                <span class="kpi-change {{ ordersChange >= 0 ? 'kpi-change--up' : 'kpi-change--dn' }}">
+                    <i class="fas fa-arrow-{{ ordersChange >= 0 ? 'up' : 'down' }}"></i>
+                    {{ ordersChange|abs }}% vs last month
+                </span>
+            {% else %}
+                <span class="kpi-change kpi-change--neu">First month</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-card-icon kpi-card-icon--avg"><i class="fas fa-receipt"></i></div>
+        <span class="kpi-card-label">Avg Order Value</span>
+        <span class="kpi-card-value">${{ avgOrderValue|number_format(2, '.', ',') }}</span>
+        <span class="kpi-card-sub">My share, this month</span>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-card-icon kpi-card-icon--books"><i class="fas fa-book"></i></div>
+        <span class="kpi-card-label">My Books</span>
+        <span class="kpi-card-value">{{ totalBooks }}</span>
+        <span class="kpi-card-sub" style="{{ outOfStockCount > 0 ? 'color:#dc2626' : 'color:var(--muted)' }}">
+            {{ outOfStockCount }} out of stock
+        </span>
+    </div>
+
+</div>
+
+{# ── Revenue trend ── #}
+<div class="dash-panel" style="margin-bottom:1.5rem;">
+    <div class="dash-panel-head">
+        <span class="dash-panel-title"><i class="fas fa-chart-bar"></i> My Revenue Trend</span>
+        <span style="font-size:.75rem;color:var(--muted);">Last 6 months · 30% share</span>
+    </div>
+    <div class="dash-panel-body">
+        {% set maxRev = 0 %}
+        {% for m in revenueByMonth %}{% if m.revenue > maxRev %}{% set maxRev = m.revenue %}{% endif %}{% endfor %}
+        {% if maxRev == 0 %}{% set maxRev = 1 %}{% endif %}
+        {% set maxBarPx = 150 %}
+
+        <div class="bar-chart">
+            {% for i, m in revenueByMonth %}
+                {% set px = m.revenue > 0 ? ((m.revenue / maxRev) * maxBarPx)|round : 4 %}
+                {% set isLast = (i == (revenueByMonth|length - 1)) %}
+                <div class="bar-col">
+                    <span class="bar-val">{{ m.revenue > 0 ? '$' ~ m.revenue|number_format(0,'.',',') : '' }}</span>
+                    <div class="bar-fill {{ isLast ? 'bar-fill--current' : '' }}" style="height:{{ px }}px;"></div>
+                    <span class="bar-label">{{ m.label }}</span>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+{# ── Best sellers + Genre popularity ── #}
+<div class="dash-grid-2">
+
+    <div class="dash-panel">
+        <div class="dash-panel-head">
+            <span class="dash-panel-title"><i class="fas fa-fire"></i> My Best Selling Books</span>
+            <span style="font-size:.75rem;color:var(--muted);">By copies sold</span>
+        </div>
+        <div class="dash-panel-body" style="padding:0;">
+            {% if bestSellers is empty %}
+                <p style="padding:1rem 1.25rem;color:var(--muted);font-size:.85rem;">No sales yet for your books.</p>
+            {% else %}
+                <table class="dash-table">
+                    <thead>
+                        <tr><th>#</th><th>Book</th><th style="text-align:right;">Sold</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for i, book in bestSellers %}
+                            <tr>
+                                <td>
+                                    <span class="rank-badge {{ i == 0 ? 'rank-badge--gold' : (i == 1 ? 'rank-badge--silver' : (i == 2 ? 'rank-badge--bronze' : '')) }}">{{ i + 1 }}</span>
+                                </td>
+                                <td>
+                                    {% if book.image %}<img src="{{ asset('uploads/products/' ~ book.image) }}" class="book-thumb-sm" alt="">{% endif %}
+                                    <a href="{{ path('app_product_show', {id: book.id}) }}" class="book-name-link">{{ book.name }}</a>
+                                    {% if book.author %}<br><small style="color:var(--muted);">{{ book.author }}</small>{% endif %}
+                                </td>
+                                <td style="text-align:right;font-weight:700;color:var(--primary);">{{ book.total_sold }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="dash-panel">
+        <div class="dash-panel-head">
+            <span class="dash-panel-title"><i class="fas fa-tags"></i> Genre Popularity</span>
+            <span style="font-size:.75rem;color:var(--muted);">Reading sessions</span>
+        </div>
+        <div class="dash-panel-body">
+            {% if genreStats is empty %}
+                <p style="color:var(--muted);font-size:.85rem;">No reading data yet for your books.</p>
+            {% else %}
+                {% set maxGenre = genreStats[0].read_count %}
+                {% if maxGenre == 0 %}{% set maxGenre = 1 %}{% endif %}
+                <div class="genre-list">
+                    {% for g in genreStats %}
+                        <div class="genre-row">
+                            <span class="genre-name" title="{{ g.genre }}">{{ g.genre }}</span>
+                            <div class="genre-track">
+                                <div class="genre-bar" style="width:{{ (g.read_count / maxGenre * 100)|round }}%;"></div>
+                            </div>
+                            <span class="genre-cnt">{{ g.read_count }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+{# ── Top rated + Least rated ── #}
+<div class="dash-grid-2">
+
+    <div class="dash-panel">
+        <div class="dash-panel-head">
+            <span class="dash-panel-title" style="color:#f59e0b;"><i class="fas fa-star"></i> Top Rated Books</span>
+        </div>
+        <div class="dash-panel-body" style="padding:0;">
+            {% if topRated is empty %}
+                <p style="padding:1rem 1.25rem;color:var(--muted);font-size:.85rem;">No ratings yet for your books.</p>
+            {% else %}
+                <table class="dash-table">
+                    <thead><tr><th>#</th><th>Book</th><th>Rating</th><th style="text-align:right;">Votes</th></tr></thead>
+                    <tbody>
+                        {% for i, book in topRated %}
+                            <tr>
+                                <td><span class="rank-badge {{ i == 0 ? 'rank-badge--gold' : (i == 1 ? 'rank-badge--silver' : (i == 2 ? 'rank-badge--bronze' : '')) }}">{{ i + 1 }}</span></td>
+                                <td>
+                                    {% if book.image %}<img src="{{ asset('uploads/products/' ~ book.image) }}" class="book-thumb-sm" alt="">{% endif %}
+                                    <a href="{{ path('app_product_show', {id: book.id}) }}" class="book-name-link">{{ book.name }}</a>
+                                </td>
+                                <td>
+                                    {% set avg = book.avg_rating|round(1) %}
+                                    {% for s in 1..5 %}<span class="star-mini {{ s <= avg ? '' : 'star-mini--empty' }}">★</span>{% endfor %}
+                                    <small style="color:var(--muted);">{{ avg }}</small>
+                                </td>
+                                <td style="text-align:right;color:var(--muted);font-size:.78rem;">{{ book.rating_count }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="dash-panel">
+        <div class="dash-panel-head">
+            <span class="dash-panel-title" style="color:#dc2626;"><i class="fas fa-star-half-stroke"></i> Least Rated Books</span>
+        </div>
+        <div class="dash-panel-body" style="padding:0;">
+            {% if leastRated is empty %}
+                <p style="padding:1rem 1.25rem;color:var(--muted);font-size:.85rem;">No ratings yet for your books.</p>
+            {% else %}
+                <table class="dash-table">
+                    <thead><tr><th>#</th><th>Book</th><th>Rating</th><th style="text-align:right;">Votes</th></tr></thead>
+                    <tbody>
+                        {% for i, book in leastRated %}
+                            <tr>
+                                <td><span class="rank-badge">{{ i + 1 }}</span></td>
+                                <td>
+                                    {% if book.image %}<img src="{{ asset('uploads/products/' ~ book.image) }}" class="book-thumb-sm" alt="">{% endif %}
+                                    <a href="{{ path('app_product_show', {id: book.id}) }}" class="book-name-link">{{ book.name }}</a>
+                                </td>
+                                <td>
+                                    {% set avg = book.avg_rating|round(1) %}
+                                    {% for s in 1..5 %}<span class="star-mini {{ s <= avg ? '' : 'star-mini--empty' }}">★</span>{% endfor %}
+                                    <small style="color:var(--muted);">{{ avg }}</small>
+                                </td>
+                                <td style="text-align:right;color:var(--muted);font-size:.78rem;">{{ book.rating_count }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+{# ── Low stock alert ── #}
+{% if lowStock is not empty or outOfStockCount > 0 %}
+<div class="dash-panel" style="margin-bottom:2rem;">
+    <div class="dash-panel-head">
+        <span class="dash-panel-title" style="color:#d97706;"><i class="fas fa-triangle-exclamation"></i> Inventory Alerts</span>
+        {% if outOfStockCount > 0 %}
+            <span style="background:#fef2f2;color:#dc2626;border:1px solid #fecaca;font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:20px;">
+                {{ outOfStockCount }} out of stock
+            </span>
+        {% endif %}
+    </div>
+    <div class="dash-panel-body">
+        {% if lowStock is empty %}
+            <p style="color:var(--muted);font-size:.85rem;">No low-stock books.</p>
+        {% else %}
+            {% for book in lowStock %}
+                <div class="alert-row {{ book.stock <= 2 ? 'alert-row--crit' : 'alert-row--warn' }}">
+                    <div style="display:flex;align-items:center;gap:.6rem;">
+                        {% if book.image %}<img src="{{ asset('uploads/products/' ~ book.image) }}" class="book-thumb-sm" alt="">{% endif %}
+                        <div>
+                            <a href="{{ path('app_product_show', {id: book.id}) }}" class="book-name-link" style="font-size:.85rem;">{{ book.name }}</a>
+                            {% if book.author %}<br><small style="color:var(--muted);">{{ book.author }}</small>{% endif %}
+                        </div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:.75rem;">
+                        <span class="stock-badge {{ book.stock <= 2 ? 'stock-badge--crit' : 'stock-badge--low' }}">{{ book.stock }} left</span>
+                        <a href="{{ path('app_product_edit', {id: book.id}) }}" style="font-size:.75rem;color:var(--primary);font-weight:600;">Restock →</a>
+                    </div>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}
